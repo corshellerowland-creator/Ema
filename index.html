@@ -1,584 +1,693 @@
 <!DOCTYPE html>
-<html lang='en'>
+<html lang="en">
 <head>
-<meta charset='utf-8'/>
-<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'/>
-<meta name='theme-color' content='#050508'/>
-<meta name='apple-mobile-web-app-capable' content='yes'/>
-<meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'/>
-<meta name='apple-mobile-web-app-title' content='Faceless Trader'/>
-<link rel='manifest' href='./manifest.webmanifest'/>
-<link rel='apple-touch-icon' href='./icon-512.png'/>
-<title>Faceless Trader</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Faceless Trader — EMA Strategy</title>
 <style>
-:root{--bg:#050508;--panel:#0b0b12;--panel2:#12121b;--panel3:#191426;--pink:#ff4fd8;--purple:#c084fc;--purple2:#8b5cf6;--text:#fbf7ff;--muted:#cbb8ec;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--blue:#38bdf8}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;background:radial-gradient(circle at top left, rgba(255,79,216,.08), transparent 20%),radial-gradient(circle at top right, rgba(139,92,246,.10), transparent 22%),linear-gradient(180deg,#050508 0%,#0b0b12 100%);min-height:100vh}
-.wrap{max-width:490px;margin:0 auto;padding:14px 14px 28px}
-.app{background:linear-gradient(180deg,#06060a 0%, #0b0b12 100%);border:1px solid rgba(192,132,252,.26);border-radius:30px;padding:16px;box-shadow:0 18px 50px rgba(139,92,246,.14)}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}.brand img{width:56px;height:56px;border-radius:18px;border:1px solid rgba(255,79,216,.25)}
-h1{font-size:29px;line-height:1;margin:0;color:var(--pink);font-weight:900}.sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
-.topgrid,.grid2,.stats,.toggle,.nav{display:grid;gap:10px}.topgrid,.grid2,.stats,.toggle{grid-template-columns:1fr 1fr}.topgrid{margin:12px 0}
-.pill,.card,.section,.nav button,.toggle button,select,input,textarea,.banner,.listItem{background:var(--panel2);border:1px solid rgba(192,132,252,.20)}
-.pill{border-radius:18px;padding:12px}.k,.label{font-size:11px;color:var(--pink);font-weight:900;text-transform:uppercase;letter-spacing:.45px}.pill .v{font-size:15px;font-weight:800;margin-top:4px}
-.nav{grid-template-columns:repeat(4,1fr);margin:6px 0 12px}.nav button,.toggle button{border:none;border-radius:16px;padding:11px 8px;color:var(--purple);font-weight:800;font-size:13px;cursor:pointer}
-.nav button.active,.toggle button.active{background:linear-gradient(180deg, rgba(255,79,216,.18), rgba(139,92,246,.24));color:#fff;border:1px solid rgba(255,79,216,.46)}
-.section{display:none;border-radius:24px;padding:14px}.section.active{display:block}
-.hero{background:radial-gradient(circle at top left, rgba(255,79,216,.16), transparent 35%),radial-gradient(circle at bottom right, rgba(139,92,246,.18), transparent 38%),var(--panel);border:1px solid rgba(255,79,216,.20);border-radius:22px;padding:16px;margin-top:10px}
-.hero h2{margin:0;color:var(--pink);font-size:34px;line-height:1}.muted{color:var(--muted);font-size:13px;line-height:1.4}
-.card{border-radius:18px;padding:14px;background:#09090d}.card h3{margin:0 0 8px;color:var(--pink);font-size:11px;letter-spacing:.5px;text-transform:uppercase;font-weight:900}
-.big{font-size:29px;font-weight:900;line-height:1.05}.small,.tiny{font-size:12px;color:var(--muted);line-height:1.4;margin-top:5px}.label{margin:0 0 6px}
-select,input,textarea{width:100%;background:#050509;color:var(--text);border-radius:14px;padding:12px;font-size:16px;outline:none} textarea{min-height:98px;resize:vertical}
-.btn{width:100%;margin-top:10px;border:none;border-radius:16px;padding:14px;font-weight:900;font-size:15px;cursor:pointer;color:#fff;background:linear-gradient(180deg, rgba(255,79,216,.26), rgba(139,92,246,.32))}
-.banner{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:18px;padding:14px;margin-bottom:10px;background:linear-gradient(180deg, rgba(255,79,216,.12), rgba(139,92,246,.15))}
-.state-good{color:var(--green)} .state-bad{color:var(--red)} .state-warn{color:var(--amber)} .state-info{color:var(--blue)}
-.bar{height:10px;background:#130f1e;border-radius:999px;overflow:hidden;border:1px solid rgba(192,132,252,.14)} .bar>div{height:100%;background:linear-gradient(90deg,var(--pink),var(--purple2));width:0%}
-.list{display:grid;gap:10px;margin-top:12px}.listItem{border-radius:16px;padding:12px;background:#08080d}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.title2{font-weight:900}
-.badge{font-size:10.5px;padding:4px 8px;border-radius:999px;background:rgba(139,92,246,.16);color:var(--purple);font-weight:800}.foot{margin-top:14px;font-size:11.5px;color:#a78bfa;text-align:center;line-height:1.45}
-.sliderWrap{margin-top:10px}.sliderViewport{overflow:hidden;border-radius:18px}.sliderTrack{display:flex;transition:transform .25s ease}.slide{min-width:100%;padding:14px;border-radius:18px;background:var(--panel3);border:1px solid rgba(192,132,252,.18)}
-.slideDots{display:flex;justify-content:center;gap:8px;margin-top:10px}.dot{width:8px;height:8px;border-radius:999px;background:#3a2f55}.dot.active{background:var(--pink)}
-.journalActions{display:flex;gap:8px;margin-top:8px}.miniBtn{border:none;border-radius:12px;padding:8px 10px;background:var(--panel3);color:var(--text);font-weight:700}
-.alertBox{border-radius:16px;padding:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);margin-top:10px}
-.timerRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.starBtn{width:54px;height:54px;border-radius:16px;border:none;cursor:pointer;background:linear-gradient(180deg, rgba(255,79,216,.28), rgba(139,92,246,.34));color:white;font-size:24px;font-weight:900}
-
-.strategyHome{display:grid;gap:12px}
-.strategyBtn{width:100%;text-align:left;border:none;border-radius:18px;padding:16px;background:linear-gradient(180deg, rgba(255,79,216,.12), rgba(139,92,246,.16));color:var(--text);font-weight:900;font-size:22px;cursor:pointer;border:1px solid rgba(255,79,216,.28)}
-.strategyBtn small{display:block;margin-top:6px;color:var(--muted);font-size:13px;font-weight:600}
-.strategyView{display:none}.strategyView.active{display:block}
-.scoreBar{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:10px}
-.scoreBox{border-radius:18px;padding:14px;background:linear-gradient(180deg, rgba(255,79,216,.10), rgba(139,92,246,.14));border:1px solid rgba(255,79,216,.22)}
-.scoreNum{font-size:30px;font-weight:900;line-height:1}.scoreGrade{font-size:14px;font-weight:900;text-transform:uppercase;margin-top:6px}
-.grade-a{color:var(--green)} .grade-b{color:var(--amber)} .grade-c{color:var(--red)}
-.checkSection{margin-top:14px;border-radius:18px;padding:14px;background:#09090d;border:1px solid rgba(192,132,252,.18)}
-.checkSection h3{margin:0 0 10px;font-size:28px;line-height:1.05}
-.checkList{display:grid;gap:8px}
-.checkItem{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;cursor:pointer}
-.checkItem input{width:18px;height:18px;margin-top:2px;accent-color:#ff4fd8}
-.checkItem .points{margin-left:auto;font-size:12px;font-weight:900;color:var(--purple);padding-top:1px}
-.subbullet{margin-left:30px;color:var(--muted);font-size:13px;line-height:1.5}
-.strategyActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.secondaryBtn{width:100%;border:none;border-radius:16px;padding:14px;font-weight:900;font-size:15px;cursor:pointer;color:#fff;background:var(--panel3)}
-.unlockBtn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.2)}
-.decisionSheet{position:fixed;left:0;right:0;bottom:-100%;z-index:99;max-width:490px;margin:0 auto;background:linear-gradient(180deg,#0d0d14 0%, #131320 100%);border:1px solid rgba(192,132,252,.30);border-top-left-radius:24px;border-top-right-radius:24px;padding:18px;transition:bottom .25s ease;box-shadow:0 -18px 50px rgba(0,0,0,.45)}
-.decisionSheet.active{bottom:0}.sheetSmall{font-size:13px;color:var(--muted);line-height:1.5}
-.swipeCard{margin-top:12px;border-radius:22px;padding:20px;background:var(--panel3);border:1px solid rgba(192,132,252,.2);min-height:190px;display:grid;align-content:center;justify-items:center;text-align:center;user-select:none;touch-action:pan-y}
-.swipeCard strong{font-size:24px}.zonePills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-.zonePill{padding:6px 10px;border-radius:999px;background:rgba(139,92,246,.14);font-size:12px;font-weight:800;color:var(--purple)}
-.swipeHint{font-size:13px;color:var(--muted);margin-top:10px}.decisionRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
-.validGlow{box-shadow:0 0 0 1px rgba(34,197,94,.45), 0 0 28px rgba(34,197,94,.18)}
-.failedGlow{box-shadow:0 0 0 1px rgba(239,68,68,.45), 0 0 28px rgba(239,68,68,.18)}
-.outputCard{margin-top:14px;border-radius:18px;padding:14px;background:#09090d;border:1px solid rgba(192,132,252,.18)}
-.outputCard h4{margin:0 0 8px;font-size:18px}.outputCard ul{margin:0;padding-left:18px;line-height:1.7;color:var(--muted)}
-.backLink{margin-bottom:8px;display:inline-block;color:var(--purple);font-weight:800;cursor:pointer}
-
+  :root{
+    --bg:#090711; --bg2:#120d22; --card:#17122a; --text:#f7efff; --muted:#c7b9da;
+    --pink:#ff3bbd; --purple:#8b5cf6; --blue:#39b8ff; --green:#44e1a7; --yellow:#ffce52; --red:#ff5e7e;
+    --line:rgba(255,255,255,.09); --shadow:0 12px 32px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.04) inset;
+    --glow:0 0 0 1px rgba(255,255,255,.05), 0 0 28px rgba(255,59,189,.12); --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(139,92,246,.18), transparent 28%),
+      radial-gradient(circle at top right, rgba(57,184,255,.12), transparent 25%),
+      linear-gradient(180deg, var(--bg), #0d0a18 50%, var(--bg2));
+  }
+  body{padding:18px}
+  .app{max-width:420px;margin:0 auto}
+  .panel{
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+    border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow), var(--glow); backdrop-filter:blur(12px);
+  }
+  .hero{padding:18px 18px 16px}
+  .heroTop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  h1{font-size:28px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;line-height:1.35}
+  .badge{
+    padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;
+    background:linear-gradient(135deg, rgba(255,59,189,.22), rgba(139,92,246,.22)); border:1px solid rgba(255,255,255,.08);
+    white-space:nowrap;
+  }
+  .tabs,.sessions,.strategyTabs{display:flex;gap:10px;margin-top:14px}
+  .pill{
+    flex:1;border:none;color:var(--text);background:#1a1430;padding:12px 14px;border-radius:999px;font-weight:700;font-size:14px;
+    border:1px solid rgba(255,255,255,.06); cursor:pointer;
+  }
+  .pill.active{background:linear-gradient(135deg, rgba(255,59,189,.92), rgba(139,92,246,.92)); box-shadow:0 10px 24px rgba(255,59,189,.22)}
+  .pill.secondary.active{background:linear-gradient(135deg, rgba(57,184,255,.92), rgba(139,92,246,.92)); box-shadow:0 10px 24px rgba(57,184,255,.18)}
+  .stats,.grid,.actionCards,.bottomBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .stat,.phaseCard,.actionCard,.section{padding:16px;border-radius:20px;background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));border:1px solid var(--line)}
+  .label{color:var(--muted);font-size:12px}
+  .big{font-size:32px;font-weight:800;margin-top:4px}
+  .smallBadge{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(255,255,255,.06)}
+  .progressWrap{margin-top:14px}
+  .track{height:12px;background:#150f28;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.05)}
+  .fill{height:100%;width:0%;background:linear-gradient(90deg, var(--pink), var(--purple), var(--blue));border-radius:999px;transition:width .25s ease}
+  .phaseCard,.actionCard{min-height:118px;cursor:pointer;position:relative;overflow:hidden}
+  .phaseTitle,.actionTitle{font-size:16px;font-weight:800;margin-bottom:6px}
+  .phaseDesc,.actionDesc{font-size:12px;line-height:1.35;color:var(--muted)}
+  .phaseMeta,.actionMeta{margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+  .miniCount{font-size:11px;color:var(--muted)}
+  .openBtn{font-size:12px;font-weight:800;color:#fff;opacity:.9}
+  .btnWide{
+    border:none;border-radius:18px;padding:14px 16px;font-size:14px;font-weight:800;color:white;cursor:pointer
+  }
+  .journalBtn{background:linear-gradient(135deg, rgba(68,225,167,.8), rgba(57,184,255,.7));box-shadow:0 12px 24px rgba(68,225,167,.16)}
+  .resetBtn{background:#211736}
+  .rulesBtn{background:linear-gradient(135deg, rgba(255,94,126,.8), rgba(139,92,246,.75));box-shadow:0 12px 24px rgba(255,94,126,.14)}
+  .sectionTitle{font-weight:800;font-size:16px;margin:0 0 10px}
+  .journalGrid{display:grid;gap:10px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{
+    background:#130f22;border:1px solid rgba(255,255,255,.07);color:var(--text);border-radius:16px;padding:12px 14px;width:100%;outline:none
+  }
+  textarea.field{min-height:88px;resize:vertical}
+  .cta{
+    margin-top:14px;width:100%;border:none;border-radius:18px;padding:15px 16px;font-size:15px;font-weight:900;color:white;cursor:pointer;
+    background:linear-gradient(135deg, var(--pink), var(--purple));box-shadow:0 12px 24px rgba(255,59,189,.22)
+  }
+  .feedback{margin-top:14px;padding:16px;display:none}
+  .feedback.show{display:block}
+  .feedback h3{margin:0 0 10px;font-size:19px}
+  .tag{display:inline-block;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:900;background:rgba(255,255,255,.06);margin-right:6px;margin-bottom:6px}
+  .list{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.5}
+  .entryList{display:grid;gap:12px;margin-top:14px}
+  .entryCard{padding:14px;border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.07)}
+  .entryTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .entryTitle{font-size:16px;font-weight:800}
+  .entryMeta{font-size:12px;color:var(--muted);margin-top:4px}
+  .entryImg{width:100%;border-radius:16px;margin-top:10px;border:1px solid rgba(255,255,255,.08);display:none;max-height:220px;object-fit:cover}
+  .previewImg{width:100%;border-radius:16px;margin-top:10px;border:1px solid rgba(255,255,255,.08);display:none;max-height:220px;object-fit:cover}
+  .tiny{font-size:11px;color:var(--muted)}
+  .sheet,.popup{
+    position:fixed;inset:0;background:rgba(5,4,10,.62);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:60;padding:12px
+  }
+  .sheet.show,.popup.show{display:flex}
+  .sheetCard,.popupCard{
+    width:min(100%,420px);max-height:90vh;overflow:auto;background:linear-gradient(180deg, rgba(20,14,34,.98), rgba(15,11,26,.98));
+    border:1px solid rgba(255,255,255,.08);border-radius:28px;box-shadow:var(--shadow), 0 0 34px rgba(255,59,189,.16);padding:18px
+  }
+  .sheetHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+  .sheetTitle{font-size:24px;font-weight:900;margin:0}
+  .sheetSub{font-size:12px;color:var(--muted);margin-top:4px}
+  .x{width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;color:#fff;background:#22173a;font-size:18px;font-weight:900}
+  .checklist{display:grid;gap:10px;margin-top:12px}
+  .item{
+    padding:14px;border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.07);
+    cursor:pointer;display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:flex-start
+  }
+  .box{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.22);margin-top:2px;display:grid;place-items:center;font-size:14px;font-weight:900}
+  .item.checked .box{background:linear-gradient(135deg, var(--green), var(--blue));border-color:transparent;color:#061312}
+  .itemTitle{font-size:15px;font-weight:800}
+  .itemDesc{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px}
+  .rule{margin-top:12px;padding:13px 14px;border-radius:18px;background:linear-gradient(180deg, rgba(255,206,82,.12), rgba(255,206,82,.05));border:1px solid rgba(255,206,82,.22);font-size:12px;color:#ffebaf}
+  .danger{margin-top:12px;padding:13px 14px;border-radius:18px;background:linear-gradient(180deg, rgba(255,94,126,.12), rgba(255,94,126,.05));border:1px solid rgba(255,94,126,.22);font-size:12px;color:#ffc0cb}
+  .sheetActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .miniBtn{border:none;border-radius:16px;padding:13px 14px;font-weight:800;color:white;cursor:pointer;background:#211736}
+  .miniBtn.primary{background:linear-gradient(135deg, var(--pink), var(--purple))}
+  .popupCard h3{margin:0 0 6px;font-size:22px}
+  .popupCard p{margin:0;color:var(--muted);line-height:1.45}
+  .warnList{margin:14px 0 0;padding-left:18px;color:#ffd0da}
+  .strategyView{display:none}
+  .strategyView.active{display:block}
 </style>
 </head>
 <body>
-<div class='wrap'><div class='app'>
-<div class='brand'><img src='./icon-512.png' alt='icon'><div><h1>Faceless Trader</h1><div class='sub'>Hybrid smart scaling • journal • eval • funded • alerts • session timer</div></div></div>
-<div class='topgrid'><div class='pill'><div class='k'>$150 Goal</div><div class='v'>$75 max loss</div></div><div class='pill'><div class='k'>$500 Goal</div><div class='v'>$250 max loss</div></div></div>
-<div class='nav' id='nav'></div>
+<div class="app">
+  <div id="emaView" class="strategyView active">
+    <div class="panel hero">
+      <div class="heroTop">
+        <div>
+          <h1>EMA / TEMA Strategy</h1>
+          <div class="sub">Setup • Indication • Correction • Entry</div>
+        </div>
+        <div class="badge" id="emaStatusBadge">NO TRADE</div>
+      </div>
 
-<section class='section active' id='home'>
-<div class='banner'><div><div class='label' style='margin:0 0 4px'>Status</div><div class='big' id='homeStatus' style='font-size:28px'>Allowed</div><div class='small' id='homeReason'>You are allowed to trade.</div></div><div style='text-align:right'><div class='label' style='margin:0 0 4px'>Trades</div><div class='big' id='homeTrades' style='font-size:26px'>0 / 3</div></div></div>
-<div class='hero'><div class='timerRow'><div><h2 id='activeSessionName'>Asia</h2><div class='muted' id='activeSessionTime'>7:00 PM – 2:00 AM</div></div><button class='starBtn' id='startTimerBtn'>★</button></div><div class='small' id='timerText'>Tap the star to start a 2-hour trading block timer.</div>
-<div class='stats'><div class='card'><h3>Today's PnL</h3><div class='big' id='homePnl'>$0</div><div class='small'>Daily snapshot after 5:30 PM reset.</div></div><div class='card'><h3>Goal</h3><div class='big' id='homeGoal'>$500</div><div class='small' id='goalAdvice'>Current daily goal / mode.</div></div><div class='card'><h3>Suggested Size</h3><div class='big' id='homeSize'>2</div><div class='small'>Hybrid scaling recommendation.</div></div><div class='card'><h3>Next Action</h3><div class='big' id='homeAction'>Trade</div><div class='small'>Trade / journal / stop.</div></div></div></div>
-<div class='alertBox'><strong>Alerts:</strong><div class='tiny' id='alertText'>No active warnings.</div></div>
-</section>
+      <div class="tabs">
+        <button class="pill active" data-ema-direction="Long">Long</button>
+        <button class="pill" data-ema-direction="Short">Short</button>
+      </div>
 
-<section class='section' id='plan'>
-<div class='grid2'><div><div class='label'>Ticker</div><select id='ticker'></select></div><div><div class='label'>Daily Goal</div><select id='goal'></select></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Contracts</div><select id='contracts'></select></div><div><div class='label'>Scaling Mode</div><select id='scalingMode'><option>Hybrid</option><option>Performance</option><option>Balance</option></select></div></div>
-<div class='hero'><h2 id='planTicker'>MES</h2><div class='muted' id='planDesc'></div><div class='stats'><div class='card'><h3>Profit Target</h3><div class='big' id='profitPts'>-</div><div class='small'>Points needed to hit current goal.</div></div><div class='card'><h3>Stop Size</h3><div class='big' id='stopPts'>-</div><div class='small'>Points to max daily loss.</div></div><div class='card'><h3>$ / Point</h3><div class='big' id='dollarPerPoint'>-</div><div class='small'>Per micro contract.</div></div><div class='card'><h3>Cap</h3><div class='big'>10</div><div class='small'>No more than 10 micros.</div></div></div></div>
-<div class='sliderWrap'><div class='label'>Swipe Cards</div><div class='sliderViewport' id='planSliderViewport'><div class='sliderTrack' id='planSliderTrack'><div class='slide'><div class='title2'>Session Cards</div><div class='small'>Swipe to view session reminders with times.</div><div class='big state-info' style='margin-top:6px' id='sessionSlideTitle'>Asia</div><div class='small' id='sessionSlideText'>7:00 PM – 2:00 AM • lower volatility • be patient.</div></div><div class='slide'><div class='title2'>Scaling Cards</div><div class='small'>Swipe to view size phases 2 → 4 → 6 → 8 → 10.</div><div class='big' style='margin-top:6px' id='scaleSlideTitle'>Base</div><div class='small' id='scaleSlideText'>2 micros • protect capital first.</div></div></div></div><div class='slideDots'><div class='dot active'></div><div class='dot'></div></div></div>
+      <div class="stats">
+        <div class="stat">
+          <div class="big" id="emaScoreValue">0%</div>
+          <div class="label">Checklist Score</div>
+          <div class="smallBadge" id="emaScoreHint">NO TRADE</div>
+        </div>
+        <div class="stat">
+          <div class="label">Status</div>
+          <div class="big" style="font-size:28px;" id="emaStatusText">Not Clean Yet</div>
+          <div class="sub" id="emaStatusSub" style="margin-top:8px;">Wait for crossover, retest, and momentum before entry.</div>
+        </div>
+      </div>
 
-</section>
-
-<section class='section' id='strategy'>
-  <div id='strategyHomeView' class='strategyView active'>
-    <div class='hero'>
-      <h2>Strategy</h2>
-      <div class='muted'>Tap a strategy, score the setup, then unlock the decision flow.</div>
+      <div class="progressWrap">
+        <div class="track"><div class="fill" id="emaProgressFill"></div></div>
+      </div>
     </div>
-    <div class='strategyHome' style='margin-top:12px'>
-      <button id='openSupplyDemand' class='strategyBtn'>Supply &amp; Demand<small>Interactive checklist • live score • valid / failed / no trade</small></button>
-      <button id='openEmaTema' class='strategyBtn'>EMA / TEMA Crossover<small>Interactive checklist • score • valid / failed / no trade</small></button>
+
+    <div class="grid">
+      <div class="panel phaseCard" data-ema-phase="setup">
+        <div class="phaseTitle">Setup</div>
+        <div class="phaseDesc">Indicators loaded, chart clean, direction framework ready.</div>
+        <div class="phaseMeta"><div class="miniCount" id="ema-count-setup">0 / 4</div><div class="openBtn">Not complete</div></div>
+      </div>
+      <div class="panel phaseCard" data-ema-phase="indication">
+        <div class="phaseTitle">Indication</div>
+        <div class="phaseDesc">Clean crossover, close confirmation, direction clear.</div>
+        <div class="phaseMeta"><div class="miniCount" id="ema-count-indication">0 / 4</div><div class="openBtn">Not complete</div></div>
+      </div>
+      <div class="panel phaseCard" data-ema-phase="correction">
+        <div class="phaseTitle">Correction</div>
+        <div class="phaseDesc">Retest holds, entry is not late, momentum still alive.</div>
+        <div class="phaseMeta"><div class="miniCount" id="ema-count-correction">0 / 4</div><div class="openBtn">Not complete</div></div>
+      </div>
+      <div class="panel phaseCard" data-ema-phase="entry">
+        <div class="phaseTitle">Entry</div>
+        <div class="phaseDesc">Momentum confirms, stop is logical, targets set.</div>
+        <div class="phaseMeta"><div class="miniCount" id="ema-count-entry">0 / 4</div><div class="openBtn">Not complete</div></div>
+      </div>
+    </div>
+
+    <div class="actionCards">
+      <div class="panel actionCard">
+        <div class="actionTitle">Direction</div>
+        <div class="actionDesc" id="emaDirectionCopy">Long setup selected. Wait for bullish crossover + retest.</div>
+        <div class="actionMeta"><div class="smallBadge" id="emaDirectionBadge">Long</div></div>
+      </div>
+      <div class="panel actionCard">
+        <div class="actionTitle">Unlock Trade</div>
+        <div class="actionDesc">Use score + phase completion before taking the setup.</div>
+        <div class="actionMeta"><div class="smallBadge" id="emaTradeState">Locked</div></div>
+      </div>
+    </div>
+
+    <div class="bottomBtns">
+      <button class="btnWide journalBtn" id="emaJournalTop">⭐ Journal It</button>
+      <button class="btnWide resetBtn" id="emaResetAllBtn">🔄 Reset</button>
+      <button class="btnWide rulesBtn" id="emaRulesBtn">🚫 Rules</button>
+    </div>
+
+    <div class="panel section" style="margin-top:14px;">
+      <h2 class="sectionTitle">EMA Journal Entry</h2>
+      <div class="sub" style="margin-bottom:12px;">Auto-filled from your EMA checklist. Add your chart screenshot too.</div>
+      <div class="smallBadge" id="emaJournalBadge">NO TRADE</div>
+      <div class="journalGrid" style="margin-top:12px;">
+        <div class="row2">
+          <input class="field" id="emaStrategyField" value="EMA / TEMA" readonly />
+          <input class="field" id="emaDirectionField" value="Long" readonly />
+        </div>
+        <div class="row2">
+          <input class="field" id="emaScoreField" value="0%" readonly />
+          <input class="field" id="emaStatusField" value="NO TRADE" readonly />
+        </div>
+        <div class="row2">
+          <input class="field" id="emaEntryField" placeholder="Entry" />
+          <input class="field" id="emaSlField" placeholder="Stop Loss" />
+        </div>
+        <div class="row2">
+          <input class="field" id="emaTpField" placeholder="TP1 / TP2" />
+          <select class="field" id="emaResultField">
+            <option value="">Result</option>
+            <option>Win</option>
+            <option>Loss</option>
+            <option>Breakeven</option>
+          </select>
+        </div>
+        <textarea class="field" id="emaLessonField" placeholder="Mistake / lesson / note"></textarea>
+        <input class="field" type="file" id="emaScreenshotField" accept="image/*" />
+        <img id="emaPreview" class="previewImg" />
+      </div>
+      <button class="cta" id="saveEMATradeBtn">Save Trade + Feedback</button>
     </div>
   </div>
 
-  <div id='supplyDemandView' class='strategyView'>
-    <span id='backToStrategy' class='backLink'>← Back to strategies</span>
-    <div class='hero'>
-      <h2>Supply &amp; Demand</h2>
-      <div class='muted'>HTF gives direction and zones. LTF gives entries. Score the setup, then use VALID / FAILED / NO TRADE at the zone.</div>
+  <div class="panel section" style="margin-top:14px;">
+    <h2 class="sectionTitle">Linked Journal</h2>
+    <div class="sub">Trades saved from ICC and EMA show here.</div>
+    <div id="journalList" class="entryList"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="sheetCard">
+    <div class="sheetHead">
+      <div>
+        <div class="sheetTitle" id="sheetTitle">Phase</div>
+        <div class="sheetSub" id="sheetSub">Checklist</div>
+      </div>
+      <button class="x" id="closeSheet">×</button>
     </div>
-
-    <div class='scoreBar'>
-      <div class='scoreBox'>
-        <div class='label'>Checklist Score</div>
-        <div id='sdScoreNum' class='scoreNum'>0 / 13</div>
-        <div id='sdScoreGrade' class='scoreGrade grade-c'>No Trade</div>
-      </div>
-      <div class='scoreBox'>
-        <div class='label'>Zone Type</div>
-        <div class='toggle' style='grid-template-columns:1fr 1fr;margin-top:8px'>
-          <button id='zoneSupplyBtn' type='button'>Supply</button>
-          <button id='zoneDemandBtn' type='button'>Demand</button>
-        </div>
-        <div class='label' style='margin-top:10px'>Trend</div>
-        <div class='toggle' style='grid-template-columns:1fr 1fr;margin-top:8px'>
-          <button id='trendBullBtn' type='button'>Bullish</button>
-          <button id='trendBearBtn' type='button'>Bearish</button>
-        </div>
-      </div>
-    </div>
-
-    <div class='list'>
-      <div class='listItem'>
-        <div class='head'><div class='title2'>Zone Quality</div><div class='badge'>Base</div></div>
-        <label><input type='checkbox' data-id='fresh' data-points='1'> Fresh / untouched zone</label><br>
-        <label><input type='checkbox' data-id='impulse' data-points='1'> Strong impulse away</label><br>
-        <label><input type='checkbox' data-id='imbalance' data-points='2'> Clear imbalance / FVG</label><br>
-        <label><input type='checkbox' data-id='clean' data-points='1'> No messy consolidation</label>
-      </div>
-
-      <div class='listItem'>
-        <div class='head'><div class='title2'>HTF Direction</div><div class='badge'>Bias</div></div>
-        <label><input type='checkbox' data-id='htf' data-points='2'> HTF zones marked / aligned</label><br>
-        <label><input type='checkbox' data-id='target' data-points='2'> Target zone identified</label>
-      </div>
-
-      <div class='listItem'>
-        <div class='head'><div class='title2'>Entry Confirmation</div><div class='badge'>LTF</div></div>
-        <label><input type='checkbox' data-id='reaction' data-points='2'> Reaction is clear</label><br>
-        <label><input type='checkbox' data-id='structure' data-points='2'> Structure shift / momentum confirms entry</label>
-      </div>
-
-      <div class='listItem'>
-        <div class='head'><div class='title2'>Weakness / Penalties</div><div class='badge'>Risk</div></div>
-        <label><input type='checkbox' data-id='multitap' data-points='-1'> Multiple taps</label><br>
-        <label><input type='checkbox' data-id='weakreaction' data-points='-2'> Weak / no reaction</label>
-      </div>
-    </div>
-
-    <div class='strategyActions'>
-      <button id='sdResetBtn' class='secondaryBtn' type='button'>Reset</button>
-      <button id='sdUnlockBtn' class='btn' type='button' disabled>Unlock Trade</button>
+    <div class="checklist" id="checklist"></div>
+    <div class="rule" id="ruleBox"></div>
+    <div class="danger" id="dangerBox"></div>
+    <div class="sheetActions">
+      <button class="miniBtn" id="resetPhaseBtn">Reset Phase</button>
+      <button class="miniBtn primary" id="donePhaseBtn">Done</button>
     </div>
   </div>
+</div>
 
-  <div id='emaTemaView' class='strategyView'>
-    <span id='backFromEmaTema' class='backLink'>← Back to strategies</span>
-    <div class='hero'>
-      <h2>EMA / TEMA Crossover</h2>
-      <div class='muted'>Wait for crossover, retest, and momentum before unlocking the trade decision.</div>
-    </div>
-
-    <div class='scoreBar'>
-      <div class='scoreBox'>
-        <div class='label'>Checklist Score</div>
-        <div id='etScoreNum' class='scoreNum'>0 / 24</div>
-        <div id='etScoreGrade' class='scoreGrade grade-c'>No Trade</div>
-      </div>
-      <div class='scoreBox'>
-        <div class='label'>Direction</div>
-        <div class='toggle' style='grid-template-columns:1fr 1fr;margin-top:8px'>
-          <button id='etLongBtn' type='button'>Long</button>
-          <button id='etShortBtn' type='button'>Short</button>
-        </div>
-        <div class='label' style='margin-top:10px'>Timeframe Alignment</div>
-        <div class='tiny' id='etDirectionHint'>Choose the setup direction, then score the checklist.</div>
-      </div>
-    </div>
-
-    <div class='list'>
-      <div class='listItem'>
-        <div class='head'><div class='title2'>Setup Loaded</div><div class='badge'>Base</div></div>
-        <label><input type='checkbox' data-et-id='ema8' data-et-points='1'> 8 EMA is on chart</label><br>
-        <label><input type='checkbox' data-et-id='tema55' data-et-points='1'> 55 TEMA is on chart</label><br>
-        <label><input type='checkbox' data-et-id='tema13' data-et-points='1'> 13 TEMA / 21 TEMA are visible</label>
-      </div>
-
-      <div class='listItem'>
-        <div class='head'><div class='title2'>Crossover</div><div class='badge'>Signal</div></div>
-        <label><input type='checkbox' data-et-id='cross' data-et-points='3'> Clean crossover happened</label><br>
-        <label><input type='checkbox' data-et-id='direction' data-et-points='2'> Direction is clear after crossover</label><br>
-        <label><input type='checkbox' data-et-id='trendstack' data-et-points='2'> 55 TEMA is stacked correctly for direction</label>
-      </div>
-
-      <div class='listItem'>
-        <div class='head'><div class='title2'>Retest Entry</div><div class='badge'>A+</div></div>
-        <label><input type='checkbox' data-et-id='retest' data-et-points='4'> Price retested the 8 EMA</label><br>
-        <label><input type='checkbox' data-et-id='respect' data-et-points='3'> Candle respected the retest area</label><br>
-        <label><input type='checkbox' data-et-id='notlate' data-et-points='2'> Entry is not late or extended</label>
-      </div>
-
-      <div class='listItem'>
-        <div class='head'><div class='title2'>Momentum + HTF</div><div class='badge'>Quality</div></div>
-        <label><input type='checkbox' data-et-id='momentum' data-et-points='2'> Strong push / momentum confirms entry</label><br>
-        <label><input type='checkbox' data-et-id='noChop' data-et-points='2'> No chop / not tangled up</label><br>
-        <label><input type='checkbox' data-et-id='htfalign' data-et-points='2'> 1 min and 5 min are aligned</label>
-      </div>
-
-      <div class='listItem'>
-        <div class='head'><div class='title2'>Risk + Discipline</div><div class='badge'>Filter</div></div>
-        <label><input type='checkbox' data-et-id='target' data-et-points='1'> Target is defined before entry</label><br>
-        <label><input type='checkbox' data-et-id='stop' data-et-points='1'> Stop loss is logical</label><br>
-        <label><input type='checkbox' data-et-id='patient' data-et-points='1'> I waited and did not rush</label>
-      </div>
-    </div>
-
-    <div class='strategyActions'>
-      <button id='etResetBtn' class='secondaryBtn' type='button'>Reset</button>
-      <button id='etUnlockBtn' class='btn unlockBtn' type='button' disabled>Unlock Trade</button>
+<div class="popup" id="warningPopup">
+  <div class="popupCard">
+    <h3>⚠️ Warning</h3>
+    <p id="warningIntro">This setup is breaking one or more no-trade rules.</p>
+    <ul class="warnList" id="warningList"></ul>
+    <div class="sheetActions" style="margin-top:16px;">
+      <button class="miniBtn" id="closeWarningBtn">Go Back</button>
+      <button class="miniBtn primary" id="reviewRulesBtn">Review</button>
     </div>
   </div>
-
-</section>
-
-
-<section class='section' id='live'>
-<div class='hero'>
-  <h2>Live Account</h2>
-  <div class='muted'>Track your live account, buffer, and whether you are still allowed to trade.</div>
 </div>
-<div class='grid2'>
-  <div><div class='label'>Account Name</div><input id='liveName' type='text' placeholder='Main Live'></div>
-  <div><div class='label'>Platform</div><input id='livePlatform' type='text' placeholder='Tradovate'></div>
-</div>
-<div class='grid2' style='margin-top:10px'>
-  <div><div class='label'>Current Balance</div><input id='liveBalance' type='number' step='0.01'></div>
-  <div><div class='label'>Daily PnL</div><input id='livePnl' type='number' step='0.01'></div>
-</div>
-<div class='grid2' style='margin-top:10px'>
-  <div><div class='label'>Daily Goal</div><input id='liveGoal' type='number' step='0.01'></div>
-  <div><div class='label'>Daily Loss Limit</div><input id='liveLoss' type='number' step='0.01'></div>
-</div>
-<div class='grid2' style='margin-top:10px'>
-  <div><div class='label'>Drawdown Level</div><input id='liveDd' type='number' step='0.01'></div>
-  <div><div class='label'>Trades Taken</div><input id='liveTrades' type='number' step='1'></div>
-</div>
-<button class='btn' id='saveLive'>Save Live Account</button>
-<div class='stats'>
-  <div class='card'><h3>Goal Left</h3><div class='big' id='liveGoalLeft'>$0</div><div class='small'>How much is left to hit the day goal.</div></div>
-  <div class='card'><h3>Loss Left</h3><div class='big' id='liveLossLeft'>$0</div><div class='small'>How much room is left before lockout.</div></div>
-  <div class='card'><h3>Buffer</h3><div class='big' id='liveBuffer'>$0</div><div class='small'>Balance above drawdown floor.</div></div>
-  <div class='card'><h3>Status</h3><div class='big' id='liveStatus'>Safe</div><div class='small' id='liveAction'>Trade allowed.</div></div>
-</div>
-<div class='list' id='liveList'></div>
-</section>
-
-<section class='section' id='lockout'>
-<div class='toggle' id='lockToggles'><button data-name='tradesOk' class='active'>≤ 3 Trades</button><button data-name='revengeOff' class='active'>No Revenge</button><button data-name='setupOnly' class='active'>A+ Setup</button><button data-name='withinLoss' class='active'>Within Loss</button></div>
-<div class='hero'><h2 id='lockTitle'>YES</h2><div class='muted' id='lockReason'>You are allowed to trade.</div><div class='stats'><div class='card'><h3>Mode</h3><div class='big' id='lockStatus'>Allowed</div><div class='small'>Lockout checks all rules.</div></div><div class='card'><h3>Do This</h3><div class='big' id='lockAction'>Trade</div><div class='small'>If locked, journal instead.</div></div></div></div>
-</section>
-
-<section class='section' id='pnl'>
-<div class='grid2'><div><div class='label'>Today's PnL ($)</div><input id='dayPnl' type='number' step='0.01' placeholder='0'></div><div><div class='label'>Trades Taken</div><input id='tradeCount' type='number' step='1' placeholder='0'></div></div>
-<button class='btn' id='savePnl'>Save Day</button>
-<div class='stats'><div class='card'><h3>Progress To Goal</h3><div class='big' id='goalProgress'>0%</div><div class='bar' style='margin-top:10px'><div id='goalBar'></div></div><div class='small'>Current daily goal progress.</div></div><div class='card'><h3>Day Color</h3><div class='big' id='dayColor'>Flat</div><div class='small'>Green / red / flat day.</div></div><div class='card'><h3>Weekly Total</h3><div class='big' id='weeklyTotal'>$0</div><div class='small'>Recent saved days.</div></div><div class='card'><h3>Green Days</h3><div class='big' id='greenDays'>0</div><div class='small'>Last 10 days.</div></div></div>
-<div class='list' id='pnlList'></div>
-</section>
-
-<section class='section' id='eval'>
-<div class='grid2'><div><div class='label'>Firm</div><select id='evalFirm'><option>Lucid</option><option>Topstep</option><option>Apex</option><option>Tradeify</option></select></div><div><div class='label'>Account Size</div><select id='evalSize'><option>25000</option><option>50000</option></select></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Starting Balance</div><input id='evalStart' type='number' step='0.01'></div><div><div class='label'>Current Balance</div><input id='evalCurrent' type='number' step='0.01'></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Trailing Drawdown</div><input id='evalDd' type='number' step='0.01'></div><div><div class='label'>Pass Target</div><input id='evalTarget' type='number' step='0.01'></div></div>
-<div style='margin-top:10px'><div class='label'>Consistency Notes</div><textarea id='evalNotes'></textarea></div>
-<button class='btn' id='saveEval'>Save Eval</button><div class='list' id='evalList'></div>
-</section>
-
-<section class='section' id='funded'>
-<div class='grid2'><div><div class='label'>Firm</div><select id='fundFirm'><option>Lucid</option><option>Topstep</option><option>Apex</option><option>Tradeify</option></select></div><div><div class='label'>Account Size</div><select id='fundSize'><option>25000</option><option>50000</option></select></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Current Balance</div><input id='fundCurrent' type='number' step='0.01'></div><div><div class='label'>High Water Mark</div><input id='fundHigh' type='number' step='0.01'></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Drawdown Floor</div><input id='fundFloor' type='number' step='0.01'></div><div><div class='label'>Next Payout Date</div><input id='fundNext' type='text' placeholder='MM/DD/YYYY'></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Payout Taken</div><input id='fundPayout' type='number' step='0.01'></div><div><div class='label'>Violations Notes</div><input id='fundNotes' type='text'></div></div>
-<button class='btn' id='saveFunded'>Save Funded</button><div class='list' id='fundedList'></div>
-</section>
-
-<section class='section' id='journal'>
-<div class='grid2'><div><div class='label'>Ticker</div><select id='jTicker'></select></div><div><div class='label'>Session</div><select id='jSession'></select></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Setup</div><select id='jSetup'></select></div><div><div class='label'>Contracts</div><select id='jContracts'></select></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Entry</div><input id='jEntry' type='number' step='0.01'></div><div><div class='label'>Exit / Target Hit</div><input id='jExit' type='number' step='0.01'></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Stop</div><input id='jStop' type='number' step='0.01'></div><div><div class='label'>Target</div><input id='jTarget' type='number' step='0.01'></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Rule Followed?</div><select id='jRule'><option>Yes</option><option>No</option></select></div><div><div class='label'>Emotion</div><input id='jEmotion' type='text' placeholder='calm / anxious / revenge'></div></div>
-<div style='margin-top:10px'><div class='label'>Lesson</div><textarea id='jLesson'></textarea></div>
-<button class='btn' id='saveJournal'>Save Trade</button>
-<div class='stats'><div class='card'><h3>Avg Win</h3><div class='big' id='avgWin'>$0</div><div class='small'>From saved trades.</div></div><div class='card'><h3>Avg Loss</h3><div class='big' id='avgLoss'>$0</div><div class='small'>From saved trades.</div></div><div class='card'><h3>Win Rate</h3><div class='big' id='winRate'>0%</div><div class='small'>Overall trade win rate.</div></div><div class='card'><h3>Most Used Setup</h3><div class='big' id='bestSetup' style='font-size:18px'>—</div><div class='small'>Most frequent setup.</div></div></div>
-<div class='list' id='journalList'></div>
-</section>
-
-<section class='section' id='stats'>
-<div class='stats'><div class='card'><h3>Total Trades</h3><div class='big' id='statTrades'>0</div><div class='small'>Journal entries saved.</div></div><div class='card'><h3>Best Trade</h3><div class='big' id='statBest'>$0</div><div class='small'>Largest win.</div></div><div class='card'><h3>Worst Trade</h3><div class='big' id='statWorst'>$0</div><div class='small'>Largest loss.</div></div><div class='card'><h3>Avg R:R</h3><div class='big' id='statRR'>0</div><div class='small'>Average reward to risk.</div></div></div>
-</section>
-
-<section class='section' id='sizer'>
-<div class='grid2'><div><div class='label'>Ticker</div><select id='sTicker'></select></div><div><div class='label'>Risk ($)</div><input id='sRisk' type='number' step='0.01' value='75'></div></div>
-<div class='grid2' style='margin-top:10px'><div><div class='label'>Stop (points)</div><input id='sStop' type='number' step='0.001' value='10'></div><div><div class='label'>Recommended Size</div><input id='sResult' readonly></div></div>
-<button class='btn' id='calcSize'>Calculate Size</button><div class='small'>Oversize warning will show if recommended size is over 10 micros.</div>
-</section>
-
-<div class='foot'>Built for GitHub Pages • swipe card interactions included • data saves locally in your browser.</div>
-</div></div>
 
 <script>
-const tickers={MES:{label:"Micro E-mini S&P 500",value:5},MNQ:{label:"Micro E-mini Nasdaq-100",value:2},MYM:{label:"Micro E-mini Dow",value:.5},MGC:{label:"Micro Gold",value:10}};
-const sessions=[{name:"Asia",time:"7:00 PM – 2:00 AM",note:"Lower volatility. Be patient."},{name:"London",time:"2:00 AM – 8:00 AM",note:"Transition session. Wait for clean structure."},{name:"NY",time:"8:00 AM – 4:00 PM",note:"Higher volatility. Wait for confirmation."}];
-const setupList=["ORB 15m","ORB 30m","ICC","Supply & Demand","EMA / TEMA Crossover"];
-const contractOptions=[2,4,6,8,10], navIds=["home","plan","strategy","live","lockout","pnl","eval","funded","journal","stats","sizer"], navShort=["Home","Plan","Strategy","Live","Lock","PnL","Eval","Fund","Journal","Stats","Sizer"], goals=[150,300,500,700,1000];
-const store={get:(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d)),set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
-let state=store.get("ftFinalState",{ticker:"MES",goal:150,contracts:2,scalingMode:"Hybrid",pnl:0,trades:0,lock:{tradesOk:true,revengeOff:true,setupOnly:true,withinLoss:true},timerStart:null,timerEnd:null,lastResetKey:null});
-let editJournalId=null;
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], fmt=n=>{const x=Number(n||0); return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(Number(x.toFixed(2)))};
-function saveState(){store.set("ftFinalState",state)}
-function buildNav(){ $("#nav").innerHTML=navIds.map((id,i)=>`<button data-id="${id}" class="${i===0?'active':''}">${navShort[i]}</button>`).join(""); $$("#nav button").forEach(btn=>btn.onclick=()=>{$$("#nav button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");$$(".section").forEach(x=>x.classList.remove("active"));$("#"+btn.dataset.id).classList.add("active")});}
-function populate(){const tickerOpts=Object.keys(tickers).map(t=>`<option value="${t}">${t}</option>`).join(""); ["ticker","jTicker","sTicker"].forEach(id=>$("#"+id).innerHTML=tickerOpts); $("#goal").innerHTML=goals.map(g=>`<option value="${g}">$${g}</option>`).join(""); const contractOpts=contractOptions.map(c=>`<option value="${c}">${c} micros</option>`).join(""); ["contracts","jContracts"].forEach(id=>$("#"+id).innerHTML=contractOpts); $("#jSession").innerHTML=sessions.map(s=>`<option>${s.name}</option>`).join(""); $("#jSetup").innerHTML=setupList.map(s=>`<option>${s}</option>`).join("");}
-function currentSessionInfo(){const d=new Date(), mins=d.getHours()*60+d.getMinutes(); if(mins>=19*60||mins<2*60) return sessions[0]; if(mins>=2*60&&mins<8*60) return sessions[1]; return sessions[2];}
-function resetKey530(){const now=new Date(), y=now.getFullYear(), m=now.getMonth(), d=now.getDate(); const pivot=new Date(y,m,d,17,30,0,0); const use=now>=pivot?now:new Date(y,m,d-1,17,30,0,0); return use.getFullYear()+"-"+(use.getMonth()+1)+"-"+use.getDate();}
-function maybeDailyReset(){const key=resetKey530(); if(state.lastResetKey!==key){state.lastResetKey=key; state.pnl=0; state.trades=0; state.lock.tradesOk=true; state.lock.withinLoss=true; saveState();}}
-function allowedToTrade(){return Object.values(state.lock).every(Boolean)}
-function perfStats(){const entries=store.get("journalEntries",[]), pnls=entries.map(x=>Number(x.pnl||0)), wins=pnls.filter(x=>x>0), losses=pnls.filter(x=>x<0); let bestSetup="—", maxCt=0, setupCounts={}; entries.forEach(e=>setupCounts[e.setup]=(setupCounts[e.setup]||0)+1); Object.entries(setupCounts).forEach(([k,v])=>{if(v>maxCt){maxCt=v; bestSetup=k;}}); return {entries,avgWin:wins.length?wins.reduce((a,b)=>a+b,0)/wins.length:0,avgLoss:losses.length?losses.reduce((a,b)=>a+b,0)/losses.length:0,winRate:entries.length?wins.length/entries.length*100:0,best:pnls.length?Math.max(...pnls):0,worst:pnls.length?Math.min(...pnls):0,avgRR:entries.length?entries.reduce((a,b)=>a+Number(b.rr||0),0)/entries.length:0,bestSetup};}
-function greenDaysCount(){return store.get("pnlEntries",[]).slice(0,10).filter(x=>Number(x.pnl||0)>0).length}
-function hybridSuggestedSize(){const green=greenDaysCount(), ok=allowedToTrade(), balanceLevel=Math.max(2, Math.min(10, Math.floor(Math.max(0,state.pnl)/150)*2+2)); if(!ok||state.pnl<0) return 2; if(state.scalingMode==="Balance") return balanceLevel; if(state.scalingMode==="Performance"){if(green>=4) return 10; if(green>=3) return 8; if(green>=2) return 6; if(green>=1||state.pnl>0) return 4; return 2;} let perf=2; if(green>=4) perf=10; else if(green>=3) perf=8; else if(green>=2) perf=6; else if(green>=1||state.pnl>0) perf=4; return Math.min(perf,balanceLevel);}
-function autoGoalScale(){const st=perfStats(), green=greenDaysCount(), clean=allowedToTrade()&&state.pnl>-1; if(state.goal===150 && green>=4 && st.avgWin>=120 && clean) state.goal=300; else if(state.goal===300 && green>=6 && st.avgWin>=225 && clean) state.goal=500; else if(state.goal===500 && green>=7 && st.avgWin>=400 && clean) state.goal=700; else if(state.goal===700 && green>=8 && st.avgWin>=550 && clean) state.goal=1000; else if(!clean && state.goal>150) state.goal=state.goal===1000?700:state.goal===700?500:state.goal===500?300:150;}
-function timerAlertText(){if(!state.timerEnd) return ""; const left=state.timerEnd-Date.now(); if(left<=0) return "Time is up. Log out of the charts."; const mins=Math.floor(left/60000); if(mins<=10) return "10 minutes left in your trading block."; if(mins<=30) return "30 minutes left in your trading block."; return "";}
-function renderTimer(){if(!state.timerEnd){$("#timerText").textContent="Tap the star to start a 2-hour trading block timer."; return;} const left=state.timerEnd-Date.now(); if(left<=0){$("#timerText").textContent="Time is up. Log out of the charts."; return;} const total=Math.floor(left/1000), hrs=Math.floor(total/3600), mins=Math.floor((total%3600)/60), secs=total%60; $("#timerText").textContent=`Trading block time left: ${hrs}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;}
-function renderHome(){const session=currentSessionInfo(), ok=allowedToTrade(); $("#activeSessionName").textContent=session.name; $("#activeSessionTime").textContent=session.time; $("#homePnl").textContent="$"+fmt(state.pnl); $("#homeGoal").textContent="$"+fmt(state.goal); $("#homeSize").textContent=hybridSuggestedSize(); $("#homeTrades").textContent=`${state.trades} / 3`; $("#homeStatus").textContent=ok?"Allowed":"Locked"; $("#homeStatus").className="big "+(ok?"state-good":"state-bad"); $("#homeReason").textContent=ok?"You are allowed to trade.":"You are locked out. Review rules before trading."; $("#homeAction").textContent=ok?"Trade":"Journal"; $("#goalAdvice").textContent=state.goal>500?"Auto-scaled goal based on stats.":"Current daily goal."; const alerts=[]; if(state.trades>=3) alerts.push("You already took 3 trades."); if(state.pnl<=(state.goal===150?-75:state.goal===300?-150:-250)) alerts.push("You are at or near max loss."); if(!ok) alerts.push("Lockout active."); const t=timerAlertText(); if(t) alerts.push(t); $("#alertText").textContent=alerts.length?alerts.join(" "):"No active warnings."; renderTimer();}
-function renderPlan(){ $("#ticker").value=state.ticker; $("#goal").value=String(state.goal); $("#contracts").value=String(state.contracts); $("#scalingMode").value=state.scalingMode; const t=tickers[state.ticker], v=t.value, profitPts=state.goal/(v*state.contracts), maxLoss=(state.goal===150?75:state.goal===300?150:250), stopPts=maxLoss/(v*state.contracts); $("#planTicker").textContent=state.ticker; $("#planDesc").textContent=`${t.label} • $${fmt(v)} per point per micro`; $("#profitPts").textContent=fmt(profitPts)+" pts"; $("#stopPts").textContent=fmt(stopPts)+" pts"; $("#dollarPerPoint").textContent="$"+fmt(v); updateSlidingCards();}
-function renderLockout(){ $$("#lockToggles button").forEach(btn=>btn.classList.toggle("active", state.lock[btn.dataset.name])); const ok=allowedToTrade(); $("#lockTitle").textContent=ok?"YES":"NO"; $("#lockReason").textContent=ok?"You are allowed to trade.":"You are locked out. Fix the broken rule first."; $("#lockStatus").textContent=ok?"Allowed":"Locked"; $("#lockStatus").className="big "+(ok?"state-good":"state-bad"); $("#lockAction").textContent=ok?"Trade":"Journal";}
-function renderPnl(){ $("#dayPnl").value=state.pnl; $("#tradeCount").value=state.trades; const pct=Math.max(0,Math.min(200,Math.round((Number(state.pnl||0)/state.goal)*100))); $("#goalProgress").textContent=pct+"%"; $("#goalBar").style.width=Math.min(100,pct)+"%"; let color="Flat"; if(state.pnl>0) color="Green"; if(state.pnl<0) color="Red"; $("#dayColor").textContent=color; $("#dayColor").className="big "+(color==="Green"?"state-good":color==="Red"?"state-bad":""); const arr=store.get("pnlEntries",[]); $("#weeklyTotal").textContent="$"+fmt(arr.slice(0,7).reduce((a,b)=>a+Number(b.pnl||0),0)); $("#greenDays").textContent=greenDaysCount(); $("#pnlList").innerHTML=arr.length?arr.slice(0,12).map(x=>`<div class='listItem'><div class='head'><div class='title2'>$${fmt(x.pnl)} day</div><div class='badge'>${x.date}</div></div><div class='tiny'>Trades: ${x.trades} • Goal: $${x.goal}</div></div>`).join(""):`<div class='listItem'><div class='tiny'>No saved PnL days yet.</div></div>`;}
-function renderEval(){const arr=store.get("evalEntries",[]); $("#evalList").innerHTML=arr.length?arr.map(x=>`<div class='listItem'><div class='head'><div class='title2'>${x.firm} • ${x.size/1000}k</div><div class='badge'>${x.date}</div></div><div class='tiny'>Current: $${fmt(x.current)} • DD: $${fmt(x.dd)} • Dist from DD: $${fmt(x.dist)}</div><div class='tiny'>Pass target: $${fmt(x.target)} • Left: $${fmt(x.left)} • Payout buffer: $${fmt(x.buffer)}</div><div class='tiny'>${x.notes||""}</div></div>`).join(""):`<div class='listItem'><div class='tiny'>No eval accounts saved yet.</div></div>`;}
-function renderFunded(){const arr=store.get("fundedEntries",[]); $("#fundedList").innerHTML=arr.length?arr.map(x=>`<div class='listItem'><div class='head'><div class='title2'>${x.firm} • ${x.size/1000}k</div><div class='badge'>${x.date}</div></div><div class='tiny'>Current: $${fmt(x.current)} • High: $${fmt(x.high)} • Buffer: $${fmt(x.buffer)}</div><div class='tiny'>Payout taken: $${fmt(x.payout)} • Next: ${x.next||"—"} • ${x.safe}</div><div class='tiny'>${x.notes||""}</div></div>`).join(""):`<div class='listItem'><div class='tiny'>No funded accounts saved yet.</div></div>`;}
-function renderJournal(){const st=perfStats(), arr=store.get("journalEntries",[]); $("#avgWin").textContent="$"+fmt(st.avgWin); $("#avgLoss").textContent="$"+fmt(st.avgLoss); $("#winRate").textContent=fmt(st.winRate)+"%"; $("#bestSetup").textContent=st.bestSetup; $("#statTrades").textContent=st.entries.length; $("#statBest").textContent="$"+fmt(st.best); $("#statWorst").textContent="$"+fmt(st.worst); $("#statRR").textContent=fmt(st.avgRR); $("#journalList").innerHTML=arr.length?arr.map(x=>`<div class='listItem' style='${x.rule==="No"?"border-color:rgba(239,68,68,.35)":""}'><div class='head'><div class='title2'>${x.ticker} • ${x.setup}</div><div class='badge'>${x.date}</div></div><div class='tiny'>${x.session} • ${x.contracts} micros • Entry ${x.entry} → Exit ${x.exit} • PnL $${fmt(x.pnl)} • RR ${fmt(x.rr)}</div><div class='tiny'>Rule followed: <span class='${x.rule==="Yes"?"state-good":"state-bad"}'>${x.rule}</span> • Emotion: ${x.emotion||"—"}</div><div class='tiny'>${x.lesson||""}</div><div class='journalActions'><button class='miniBtn' onclick='editJournal("${x.id}")'>Edit</button><button class='miniBtn' onclick='deleteJournal("${x.id}")'>Delete</button></div></div>`).join(""):`<div class='listItem'><div class='tiny'>No journal trades saved yet.</div></div>`;}
-function renderSizer(){$("#sTicker").value=state.ticker}
-function updateAll(){maybeDailyReset(); autoGoalScale(); state.contracts=Math.min(10, hybridSuggestedSize()); saveState(); renderHome(); renderPlan(); renderLockout(); renderPnl(); renderEval(); renderFunded(); renderJournal(); renderSizer(); renderLive(); renderEmaTema();}
-function calcTradePnl(ticker,entry,exit,contracts){return (Number(exit)-Number(entry))*tickers[ticker].value*Number(contracts)}
-function calcRR(entry,stop,target){const risk=Math.abs(Number(entry)-Number(stop)), reward=Math.abs(Number(target)-Number(entry)); return risk?reward/risk:0}
-function setupEvents(){ $("#ticker").onchange=e=>{state.ticker=e.target.value; saveState(); updateAll()}; $("#goal").onchange=e=>{state.goal=Number(e.target.value); saveState(); updateAll()}; $("#contracts").onchange=e=>{state.contracts=Number(e.target.value); saveState(); updateAll()}; $("#scalingMode").onchange=e=>{state.scalingMode=e.target.value; saveState(); updateAll()}; $$("#lockToggles button").forEach(btn=>btn.onclick=()=>{const k=btn.dataset.name; state.lock[k]=!state.lock[k]; saveState(); updateAll()}); $("#savePnl").onclick=()=>{state.pnl=Number($("#dayPnl").value||0); state.trades=Number($("#tradeCount").value||0); state.lock.tradesOk=state.trades<=3; state.lock.withinLoss=!(state.goal===150?state.pnl<=-75:state.goal===300?state.pnl<=-150:state.pnl<=-250); const arr=store.get("pnlEntries",[]); arr.unshift({pnl:state.pnl,trades:state.trades,goal:state.goal,date:new Date().toLocaleDateString()}); store.set("pnlEntries",arr.slice(0,50)); saveState(); updateAll()}; $("#saveEval").onclick=()=>{const start=Number($("#evalStart").value||0), current=Number($("#evalCurrent").value||0), dd=Number($("#evalDd").value||0), target=Number($("#evalTarget").value||0); const item={firm:$("#evalFirm").value,size:Number($("#evalSize").value),start,current,dd,target,dist:current-dd,left:target-current,buffer:current-start,notes:$("#evalNotes").value,date:new Date().toLocaleDateString()}; const arr=store.get("evalEntries",[]); arr.unshift(item); store.set("evalEntries",arr.slice(0,20)); updateAll()}; $("#saveFunded").onclick=()=>{const current=Number($("#fundCurrent").value||0), high=Number($("#fundHigh").value||0), floor=Number($("#fundFloor").value||0), payout=Number($("#fundPayout").value||0), buffer=current-floor; const item={firm:$("#fundFirm").value,size:Number($("#fundSize").value),current,high,floor,payout,next:$("#fundNext").value,notes:$("#fundNotes").value,buffer,safe:buffer>=500?"Safe to trade":"Tight buffer",date:new Date().toLocaleDateString()}; const arr=store.get("fundedEntries",[]); arr.unshift(item); store.set("fundedEntries",arr.slice(0,20)); updateAll()}; $("#saveJournal").onclick=()=>{const ticker=$("#jTicker").value, session=$("#jSession").value, setup=$("#jSetup").value, contracts=Number($("#jContracts").value), entry=Number($("#jEntry").value||0), exit=Number($("#jExit").value||0), stop=Number($("#jStop").value||0), target=Number($("#jTarget").value||0); const item={id:editJournalId||String(Date.now()),ticker,session,setup,contracts,entry,exit,stop,target,pnl:calcTradePnl(ticker,entry,exit,contracts),rr:calcRR(entry,stop,target),rule:$("#jRule").value,emotion:$("#jEmotion").value,lesson:$("#jLesson").value,date:new Date().toLocaleString()}; let arr=store.get("journalEntries",[]); if(editJournalId) arr=arr.map(x=>x.id===editJournalId?item:x); else arr.unshift(item); store.set("journalEntries",arr.slice(0,100)); editJournalId=null; ["jEntry","jExit","jStop","jTarget","jEmotion","jLesson"].forEach(id=>$("#"+id).value=""); updateAll()}; $("#calcSize").onclick=()=>{const t=$("#sTicker").value, risk=Number($("#sRisk").value||0), stop=Number($("#sStop").value||0), raw=stop>0?Math.floor(risk/(stop*tickers[t].value)):0; $("#sResult").value=`${Math.min(raw,10)} micros${raw>10?' (capped)':''}`}; $("#startTimerBtn").onclick=()=>{state.timerStart=Date.now(); state.timerEnd=Date.now()+2*60*60*1000; saveState(); renderHome()};}
-window.editJournal=function(id){const arr=store.get("journalEntries",[]), x=arr.find(a=>a.id===id); if(!x) return; editJournalId=id; $("#jTicker").value=x.ticker; $("#jSession").value=x.session; $("#jSetup").value=x.setup; $("#jContracts").value=x.contracts; $("#jEntry").value=x.entry; $("#jExit").value=x.exit; $("#jStop").value=x.stop; $("#jTarget").value=x.target; $("#jRule").value=x.rule; $("#jEmotion").value=x.emotion; $("#jLesson").value=x.lesson; $$("#nav button").forEach(b=>b.classList.remove("active")); document.querySelector('[data-id="journal"]').classList.add("active"); $$(".section").forEach(s=>s.classList.remove("active")); $("#journal").classList.add("active");}
-window.deleteJournal=function(id){const arr=store.get("journalEntries",[]); store.set("journalEntries", arr.filter(x=>x.id!==id)); updateAll()}
-let planSlideIndex=0;
-function updateSlidingCards(){const session=currentSessionInfo(), smart=hybridSuggestedSize(); $("#sessionSlideTitle").textContent=session.name; $("#sessionSlideText").textContent=`${session.time} • ${session.note}`; const stages={2:["Base","2 micros • protect capital first."],4:["Step Up","4 micros • after first clean win / one green day."],6:["Building","6 micros • 2–3 green days."],8:["Strong","8 micros • consistency proved."],10:["Peak","10 micros • earned max size only."]}; $("#scaleSlideTitle").textContent=stages[smart][0]; $("#scaleSlideText").textContent=stages[smart][1];}
-function setupSwipeCards(){const track=$("#planSliderTrack"), viewport=$("#planSliderViewport"); let startX=0,currentX=0,down=false; function render(){track.style.transform=`translateX(-${planSlideIndex*100}%)`; $$(".dot").forEach((d,i)=>d.classList.toggle("active", i===planSlideIndex));} viewport.addEventListener("touchstart",e=>{down=true; startX=e.touches[0].clientX; currentX=startX;}); viewport.addEventListener("touchmove",e=>{if(!down) return; currentX=e.touches[0].clientX;}); viewport.addEventListener("touchend",()=>{if(!down) return; const diff=currentX-startX; if(diff<-40) planSlideIndex=Math.min(1,planSlideIndex+1); if(diff>40) planSlideIndex=Math.max(0,planSlideIndex-1); down=false; render();}); render();}
-
-const sdDefaults={zoneType:'supply',trend:'bullish',checks:{}};
-let sdState=store.get('ftSdState', sdDefaults);
-let liveState=store.get('ftLiveState',{name:'',platform:'',balance:0,pnl:0,goal:500,loss:250,dd:0,trades:0});
-const etDefaults={direction:'long',checks:{}};
-let etState=store.get('ftEtState', etDefaults);
-function saveSdState(){store.set('ftSdState', sdState)}
-function saveLiveState(){store.set('ftLiveState', liveState)}
-function saveEtState(){store.set('ftEtState', etState)}
-function setStrategyView(view){['strategyHomeView','supplyDemandView'].forEach(id=>{const el=document.getElementById(id); if(el) el.classList.remove('active')}); const target=document.getElementById(view); if(target) target.classList.add('active')}
-function renderSupplyDemand(){
-  const supply=document.getElementById('zoneSupplyBtn'), demand=document.getElementById('zoneDemandBtn'), bull=document.getElementById('trendBullBtn'), bear=document.getElementById('trendBearBtn');
-  if(!supply) return;
-  supply.classList.toggle('active', sdState.zoneType==='supply');
-  demand.classList.toggle('active', sdState.zoneType==='demand');
-  bull.classList.toggle('active', sdState.trend==='bullish');
-  bear.classList.toggle('active', sdState.trend==='bearish');
-  document.querySelectorAll('#supplyDemandView input[type="checkbox"]').forEach(cb=>{cb.checked=!!sdState.checks[cb.dataset.id]});
-  const maxScore=13;
-  let score=0;
-  document.querySelectorAll('#supplyDemandView input[type="checkbox"]').forEach(cb=>{if(cb.checked) score += Number(cb.dataset.points||0)});
-  document.getElementById('sdScoreNum').textContent=`${score} / ${maxScore}`;
-  const gradeEl=document.getElementById('sdScoreGrade');
-  gradeEl.classList.remove('grade-a','grade-b','grade-c');
-  let grade='No Trade', cls='grade-c';
-  if(score>=8){grade='A Setup'; cls='grade-a'} else if(score>=5){grade='B Setup'; cls='grade-b'}
-  gradeEl.textContent=grade; gradeEl.classList.add(cls);
-  document.getElementById('sdUnlockBtn').disabled = score < 5;
-}
-
-function renderLive(){
-  const ids=['liveName','livePlatform','liveBalance','livePnl','liveGoal','liveLoss','liveDd','liveTrades'];
-  ids.forEach(id=>{ const el=document.getElementById(id); if(!el) return; });
-  if(document.getElementById('liveName')){
-    document.getElementById('liveName').value = liveState.name||'';
-    document.getElementById('livePlatform').value = liveState.platform||'';
-    document.getElementById('liveBalance').value = liveState.balance ?? 0;
-    document.getElementById('livePnl').value = liveState.pnl ?? 0;
-    document.getElementById('liveGoal').value = liveState.goal ?? 0;
-    document.getElementById('liveLoss').value = liveState.loss ?? 0;
-    document.getElementById('liveDd').value = liveState.dd ?? 0;
-    document.getElementById('liveTrades').value = liveState.trades ?? 0;
+const STORAGE_KEY = 'faceless_strategy_journal_v1';
+let journalEntries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+const iccData = {
+  bias: {
+    title: "Bias + Setup",
+    sub: "Phase 1 • Mark the higher time frame before execution",
+    rule: "Use the 1H and 4H to build bias first. These levels are what you are actively watching for reaction.",
+    danger: "No HTF bias = automatic No Trade.",
+    items: [
+      { key:"htf_bias", title:"HTF Bias Clear", desc:"Use the 1H and 4H to determine overall direction before looking for an entry." },
+      { key:"swing_levels", title:"Swing High / Low", desc:"These can be marked on both the 1H and 4H. These are the levels you are actively watching for reaction." },
+      { key:"pre_indication", title:"Pre-Indication Level", desc:"This is the key level price has not fully broken yet. You are waiting for a clean close beyond it." },
+      { key:"target_identified", title:"Target Identified", desc:"Know where price is likely moving before entering the trade." }
+    ]
+  },
+  indication: {
+    title: "Indication",
+    sub: "Phase 2 • Wait for the true break",
+    rule: "Indication confirms direction only. Entry does not happen here.",
+    danger: "Wick only or early entry = No Trade.",
+    items: [
+      { key:"close_past_level", title:"Candle Close Past Level", desc:"This must be a true candle close, not just a wick through the level." },
+      { key:"bullish_or_bearish", title:"Directional Confirmation", desc:"The close should clearly support the direction of the trade above swing high or below swing low." },
+      { key:"no_entry_yet", title:"No Entry Yet", desc:"Indication confirms direction only. Do not enter at this stage." },
+      { key:"no_wick_only", title:"No Wick-Only Confirmation", desc:"A wick without a close does not count as confirmation." }
+    ]
+  },
+  correction: {
+    title: "Correction",
+    sub: "Phase 3 • Let the pullback finish",
+    rule: "The correction is not complete at the pullback. It completes at the retest + close.",
+    danger: "Wrong-side structure break = No Trade.",
+    items: [
+      { key:"clean_pullback", title:"Clean Pullback", desc:"Price should pull back in a controlled way, not randomly spike around." },
+      { key:"observe_retrace", title:"Observe Retrace", desc:"Let the retrace develop naturally. Watch, do not rush." },
+      { key:"internal_shift", title:"Structure Shift Forms", desc:"Watch for internal structure to form during the pullback." },
+      { key:"retest_close", title:"Retest + Close", desc:"The correction is complete only when the retest and close confirm it." }
+    ]
+  },
+  entry: {
+    title: "Continuation Entry",
+    sub: "Phase 4 • Confirmation first, then execution",
+    rule: "Enter only after continuation is confirmed. No chasing.",
+    danger: "No close, no SL, or chasing = No Trade.",
+    items: [
+      { key:"continuation_close", title:"Continuation Close", desc:"Enter only after continuation is confirmed back through the level." },
+      { key:"limit_entry", title:"Limit Entry", desc:"Respect the setup. No chasing the move if the level is missed." },
+      { key:"stop_loss", title:"Stop Loss Set", desc:"Your risk should already be defined before entry." },
+      { key:"targets_marked", title:"TP1 / TP2 Marked", desc:"Know where partials and full targets are before taking the trade." }
+    ]
   }
-  const goalLeft = Number(liveState.goal||0) - Number(liveState.pnl||0);
-  const lossLeft = Number(liveState.loss||0) + Number(liveState.pnl||0);
-  const buffer = Number(liveState.balance||0) - Number(liveState.dd||0);
-  document.getElementById('liveGoalLeft').textContent = '$'+fmt(goalLeft);
-  document.getElementById('liveLossLeft').textContent = '$'+fmt(lossLeft);
-  document.getElementById('liveBuffer').textContent = '$'+fmt(buffer);
-  let status='Safe', action='Trade allowed.';
-  if(lossLeft<=0){ status='Locked'; action='Daily loss hit. Stop trading.'; }
-  else if(goalLeft<=0){ status='Goal Hit'; action='Lock in profits.'; }
-  else if(buffer<500){ status='Caution'; action='Reduce size and protect buffer.'; }
-  else if(Number(liveState.trades||0)>=3){ status='Max Trades'; action='Trade limit reached.'; }
-  const statusEl=document.getElementById('liveStatus');
-  statusEl.textContent=status;
-  statusEl.className='big ' + (status==='Safe'?'state-good':status==='Goal Hit'?'state-info':'state-warn');
-  if(status==='Locked' || status==='Max Trades') statusEl.className='big state-bad';
-  document.getElementById('liveAction').textContent = action;
-  const liveList=document.getElementById('liveList');
-  liveList.innerHTML = `<div class='listItem'><div class='head'><div class='title2'>${liveState.name||'Live Account'}</div><div class='badge'>${liveState.platform||'Platform'}</div></div><div class='tiny'>Balance: $${fmt(liveState.balance)} • PnL: $${fmt(liveState.pnl)} • DD: $${fmt(liveState.dd)}</div><div class='tiny'>Trades: ${fmt(liveState.trades)} • Goal: $${fmt(liveState.goal)} • Loss limit: $${fmt(liveState.loss)}</div></div>`;
-}
+};
 
-function renderEmaTema(){
-  document.getElementById('etLongBtn').classList.toggle('active', etState.direction==='long');
-  document.getElementById('etShortBtn').classList.toggle('active', etState.direction==='short');
-  document.querySelectorAll('#emaTemaView input[type="checkbox"]').forEach(cb=>{cb.checked=!!etState.checks[cb.dataset.etId]});
-  let score=0, maxScore=24;
-  document.querySelectorAll('#emaTemaView input[type="checkbox"]').forEach(cb=>{ if(cb.checked) score += Number(cb.dataset.etPoints||0); });
-  document.getElementById('etScoreNum').textContent = `${score} / ${maxScore}`;
-  const gradeEl=document.getElementById('etScoreGrade');
-  gradeEl.classList.remove('grade-a','grade-b','grade-c');
-  let grade='No Trade', cls='grade-c';
-  if(score>=18){ grade='Valid Trade'; cls='grade-a'; }
-  else if(score>=12){ grade='Caution'; cls='grade-b'; }
-  gradeEl.textContent=grade;
-  gradeEl.classList.add(cls);
-  document.getElementById('etDirectionHint').textContent = etState.direction==='long' ? 'Long setup selected. Wait for bullish crossover + retest.' : 'Short setup selected. Wait for bearish crossover + retest.';
-  document.getElementById('etUnlockBtn').disabled = score < 12;
-}
-
-function openEtDecisionSheet(){
-  const existing=document.getElementById('etDecisionSheet'); if(existing) existing.remove();
-  const sheet=document.createElement('div');
-  sheet.id='etDecisionSheet'; sheet.className='decisionSheet active';
-  const dir = etState.direction==='long'?'Long':'Short';
-  sheet.innerHTML=`<div class='label' style='margin-bottom:6px'>Decision Mode</div>
-    <div class='big' style='font-size:26px'>EMA / TEMA ${dir}</div>
-    <div class='sheetSmall'>Valid = setup held • Failed = setup broke • No Trade = still unclear</div>
-    <div class='swipeCard' id='etSwipeCard'>
-      <strong>Swipe RIGHT → VALID<br>Swipe LEFT → FAILED</strong>
-      <div class='zonePills'><span class='zonePill'>${dir}</span><span class='zonePill'>Retest</span><span class='zonePill'>Momentum</span></div>
-      <div class='swipeHint'>Or tap No Trade below.</div>
-    </div>
-    <div class='decisionRow'>
-      <button class='secondaryBtn' id='etCloseSheet'>Close</button>
-      <button class='secondaryBtn' id='etNoTradeBtn'>No Trade</button>
-      <button class='btn' id='etDoneBtn' style='display:none'>Done</button>
-    </div>
-    <div class='outputCard' id='etOutputCard' style='display:none'></div>`;
-  document.body.appendChild(sheet);
-  const card=document.getElementById('etSwipeCard');
-  let startX=0;
-  document.getElementById('etCloseSheet').onclick=()=>sheet.remove();
-  document.getElementById('etNoTradeBtn').onclick=()=>showDecision('no_trade');
-  document.getElementById('etDoneBtn').onclick=()=>sheet.remove();
-  card.addEventListener('touchstart',e=>{startX=e.touches[0].clientX},{passive:true});
-  card.addEventListener('touchend',e=>{const diff=e.changedTouches[0].clientX-startX; if(diff>50) showDecision('valid'); else if(diff<-50) showDecision('failed');},{passive:true});
-  function showDecision(kind){
-    card.classList.remove('validGlow','failedGlow');
-    const out=document.getElementById('etOutputCard');
-    const done=document.getElementById('etDoneBtn');
-    let title=''; let items=[];
-    if(kind==='valid'){
-      title='VALID';
-      card.classList.add('validGlow');
-      items = etState.direction==='long' ? ['Buy the retest','Stop below the retest candle / EMA zone','Target continuation into next resistance'] : ['Sell the retest','Stop above the retest candle / EMA zone','Target continuation into next support'];
-    } else if(kind==='failed'){
-      title='FAILED';
-      card.classList.add('failedGlow');
-      items = etState.direction==='long' ? ['Stand down or wait for short confirmation','Do not force the long','Reassess if momentum shifts'] : ['Stand down or wait for long confirmation','Do not force the short','Reassess if momentum shifts'];
-    } else {
-      title='NO TRADE';
-      items = ['No clean retest or momentum','Stay patient','Wait for a better setup'];
-    }
-    out.style.display='block'; done.style.display='block';
-    out.innerHTML=`<h4>${title}</h4><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const emaData = {
+  setup: {
+    title: "Setup",
+    sub: "Phase 1 • Load the environment before the signal",
+    rule: "Your chart should already be prepared before you even look for a crossover.",
+    danger: "Missing indicators or a messy chart = No Trade.",
+    items: [
+      { key:"ema_8", title:"8 EMA Is On Chart", desc:"The fast EMA must be visible before the setup can be graded." },
+      { key:"tema_55", title:"55 TEMA Is On Chart", desc:"The main trend TEMA must be present and readable." },
+      { key:"tema_13_21", title:"13 / 21 TEMA Are Visible", desc:"The internal trend structure should be visible before the signal appears." },
+      { key:"clean_chart", title:"Chart Is Clean", desc:"No heavy clutter, overlapping drawings, or conditions that hide the setup." }
+    ]
+  },
+  indication: {
+    title: "Indication",
+    sub: "Phase 2 • Wait for the crossover to confirm direction",
+    rule: "The crossover must be clean and direction must be obvious before you consider the entry.",
+    danger: "Messy crossover or unclear direction = No Trade.",
+    items: [
+      { key:"clean_cross", title:"Clean Crossover Happened", desc:"The crossover should be visible and not just a touch or fake-out." },
+      { key:"direction_clear", title:"Direction Is Clear After Crossover", desc:"Long means bullish structure. Short means bearish structure." },
+      { key:"tema_stacked", title:"55 TEMA Is Stacked Correctly", desc:"The slow trend line must support the direction of the setup." },
+      { key:"close_confirmed", title:"Close Confirmed The Signal", desc:"Wait for the candle close to confirm the crossover instead of reacting early." }
+    ]
+  },
+  correction: {
+    title: "Correction",
+    sub: "Phase 3 • Let the retest do its job",
+    rule: "The retest should respect the EMA zone and prove the setup is not late.",
+    danger: "Deep break or late extension = No Trade.",
+    items: [
+      { key:"retest_8", title:"Price Retested The 8 EMA", desc:"Price should come back into the retest area instead of running away." },
+      { key:"retest_respected", title:"Candle Respected The Retest Area", desc:"The retest should hold and show reaction instead of slicing through." },
+      { key:"not_late", title:"Entry Is Not Late Or Extended", desc:"Do not chase after the move is already stretched." },
+      { key:"1m_5m_aligned", title:"1 Min And 5 Min Are Aligned", desc:"The lower and execution timeframes should support each other." }
+    ]
+  },
+  entry: {
+    title: "Entry",
+    sub: "Phase 4 • Momentum confirms execution",
+    rule: "Take the entry only after momentum, risk, and target are already defined.",
+    danger: "No momentum, no stop, or no target = No Trade.",
+    items: [
+      { key:"momentum_confirms", title:"Strong Push / Momentum Confirms Entry", desc:"The move should have energy, not weak drift." },
+      { key:"no_chop", title:"No Chop / Not Tangled Up", desc:"Avoid entry when price is chopping around the moving averages." },
+      { key:"target_defined", title:"Target Is Defined Before Entry", desc:"Your TP has to be known before you click in." },
+      { key:"stop_logical", title:"Stop Loss Is Logical", desc:"The stop should make sense structurally and fit the setup." }
+    ]
   }
+};
+
+const sheet = document.getElementById("sheet");
+const checklist = document.getElementById("checklist");
+const warningPopup = document.getElementById("warningPopup");
+const warningList = document.getElementById("warningList");
+const warningIntro = document.getElementById("warningIntro");
+
+const iccState = { strategy:"icc", mode:"1M", session:"NY", activePhase:null, checked:{} };
+Object.values(iccData).forEach(phase => phase.items.forEach(item => iccState.checked[item.key] = false));
+const iccPhaseOrder = ["bias","indication","correction","entry"];
+
+const emaState = { strategy:"ema", direction:"Long", activePhase:null, checked:{} };
+Object.values(emaData).forEach(phase => phase.items.forEach(item => emaState.checked[item.key] = false));
+const emaPhaseOrder = ["setup","indication","correction","entry"];
+
+let iccPreviewData = '';
+let emaPreviewData = '';
+
+function saveJournalStorage(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(journalEntries));
 }
-
-function setupStrategyInteractions(){
-  const openBtn=document.getElementById('openSupplyDemand');
-  const openEtBtn=document.getElementById('openEmaTema');
-  const backBtn=document.getElementById('backToStrategy');
-  const backEtBtn=document.getElementById('backFromEmaTema');
-  if(openBtn) openBtn.onclick=()=>{setStrategyView('supplyDemandView'); renderSupplyDemand();};
-  if(openEtBtn) openEtBtn.onclick=()=>{setStrategyView('emaTemaView'); renderEmaTema();};
-  if(backBtn) backBtn.onclick=()=>setStrategyView('strategyHomeView');
-  if(backEtBtn) backEtBtn.onclick=()=>setStrategyView('strategyHomeView');
-  document.getElementById('zoneSupplyBtn').onclick=()=>{sdState.zoneType='supply'; saveSdState(); renderSupplyDemand();};
-  document.getElementById('zoneDemandBtn').onclick=()=>{sdState.zoneType='demand'; saveSdState(); renderSupplyDemand();};
-  document.getElementById('trendBullBtn').onclick=()=>{sdState.trend='bullish'; saveSdState(); renderSupplyDemand();};
-  document.getElementById('trendBearBtn').onclick=()=>{sdState.trend='bearish'; saveSdState(); renderSupplyDemand();};
-  document.querySelectorAll('#supplyDemandView input[type="checkbox"]').forEach(cb=>cb.addEventListener('change',()=>{sdState.checks[cb.dataset.id]=cb.checked; saveSdState(); renderSupplyDemand();}));
-  document.getElementById('sdResetBtn').onclick=()=>{sdState=JSON.parse(JSON.stringify(sdDefaults)); saveSdState(); renderSupplyDemand();};
-  document.getElementById('sdUnlockBtn').onclick=()=>openDecisionSheet();
-
-  document.getElementById('etLongBtn').onclick=()=>{etState.direction='long'; saveEtState(); renderEmaTema();};
-  document.getElementById('etShortBtn').onclick=()=>{etState.direction='short'; saveEtState(); renderEmaTema();};
-  document.querySelectorAll('#emaTemaView input[type="checkbox"]').forEach(cb=>cb.addEventListener('change',()=>{etState.checks[cb.dataset.etId]=cb.checked; saveEtState(); renderEmaTema();}));
-  document.getElementById('etResetBtn').onclick=()=>{etState=JSON.parse(JSON.stringify(etDefaults)); saveEtState(); renderEmaTema();};
-  document.getElementById('etUnlockBtn').onclick=()=>openEtDecisionSheet();
-
-  document.getElementById('saveLive').onclick=()=>{
-    liveState = {
-      name: document.getElementById('liveName').value,
-      platform: document.getElementById('livePlatform').value,
-      balance: Number(document.getElementById('liveBalance').value||0),
-      pnl: Number(document.getElementById('livePnl').value||0),
-      goal: Number(document.getElementById('liveGoal').value||0),
-      loss: Number(document.getElementById('liveLoss').value||0),
-      dd: Number(document.getElementById('liveDd').value||0),
-      trades: Number(document.getElementById('liveTrades').value||0)
+function renderJournalList(){
+  const list = document.getElementById('journalList');
+  if(!journalEntries.length){
+    list.innerHTML = '<div class="entryCard"><div class="entryTitle">No journal entries yet</div><div class="entryMeta">Saved EMA trades will appear here.</div></div>';
+    return;
+  }
+  list.innerHTML = journalEntries.slice().reverse().map((entry, idx) => `
+    <div class="entryCard">
+      <div class="entryTop">
+        <div>
+          <div class="entryTitle">${entry.strategy} • ${entry.result || 'Unlogged'}</div>
+          <div class="entryMeta">${entry.modeOrDirection} • ${entry.sessionOrStatus} • ${entry.score}</div>
+        </div>
+        <div class="smallBadge">${entry.date}</div>
+      </div>
+      <div class="entryMeta" style="margin-top:8px;">Entry: ${entry.entry || '-'} · SL: ${entry.sl || '-'} · TP: ${entry.tp || '-'}</div>
+      <div class="entryMeta" style="margin-top:8px;">${entry.note || 'No note added.'}</div>
+      ${entry.image ? `<img class="entryImg" style="display:block" src="${entry.image}" />` : ''}
+    </div>
+  `).join('');
+}
+function bindPreview(inputId, imgId, setter){
+  document.getElementById(inputId).addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    const img = document.getElementById(imgId);
+    if(!file){ setter(''); img.style.display='none'; img.src=''; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setter(reader.result);
+      img.src = reader.result;
+      img.style.display = 'block';
     };
-    saveLiveState();
-    renderLive();
-  };
-
-  renderSupplyDemand();
-  renderEmaTema();
-  renderLive();
+    reader.readAsDataURL(file);
+  });
 }
-function openDecisionSheet(){
-  const existing=document.getElementById('sdDecisionSheet'); if(existing) existing.remove();
-  const sheet=document.createElement('div');
-  sheet.id='sdDecisionSheet'; sheet.className='decisionSheet active';
-  const zone = sdState.zoneType==='supply'?'Supply':'Demand';
-  const trend = sdState.trend==='bullish'?'Bullish':'Bearish';
-  sheet.innerHTML=`<div class='label' style='margin-bottom:6px'>Decision Mode</div>
-    <div class='big' style='font-size:26px'>What is price doing at the zone?</div>
-    <div class='sheetSmall'>Valid = holds • Failed = breaks • No Trade = unclear</div>
-    <div class='swipeCard' id='sdSwipeCard'>
-      <strong>Swipe RIGHT → VALID<br>Swipe LEFT → FAILED</strong>
-      <div class='zonePills'><span class='zonePill'>${zone}</span><span class='zonePill'>${trend}</span><span class='zonePill'>Wait for reaction</span></div>
-      <div class='swipeHint'>Or tap No Trade at the bottom.</div>
-    </div>
-    <div class='decisionRow'>
-      <button class='secondaryBtn' id='sdCloseSheet'>Close</button>
-      <button class='secondaryBtn' id='sdNoTradeBtn'>No Trade</button>
-      <button class='btn' id='sdDoneBtn' style='display:none'>Done</button>
-    </div>
-    <div class='outputCard' id='sdOutputCard' style='display:none'></div>`;
-  document.body.appendChild(sheet);
-  const card=document.getElementById('sdSwipeCard');
-  let startX=0;
-  document.getElementById('sdCloseSheet').onclick=()=>sheet.remove();
-  document.getElementById('sdNoTradeBtn').onclick=()=>showDecision('no_trade');
-  document.getElementById('sdDoneBtn').onclick=()=>sheet.remove();
-  card.addEventListener('touchstart',e=>{startX=e.touches[0].clientX},{passive:true});
-  card.addEventListener('touchend',e=>{const diff=e.changedTouches[0].clientX-startX; if(diff>50) showDecision('valid'); else if(diff<-50) showDecision('failed');},{passive:true});
-  function showDecision(kind){
-    card.classList.remove('validGlow','failedGlow');
-    const out=document.getElementById('sdOutputCard');
-    const done=document.getElementById('sdDoneBtn');
-    let title=''; let items=[];
-    if(kind==='valid'){
-      title='VALID'; card.classList.add('validGlow');
-      items = sdState.zoneType==='supply' ? ['Sell','Stop above supply','Target next demand'] : ['Buy','Stop below demand','Target next supply'];
-    } else if(kind==='failed'){
-      title='FAILED'; card.classList.add('failedGlow');
-      items = sdState.zoneType==='supply' ? ['Buy after break/retest','Stop below retest area','Target next supply'] : ['Sell after break/retest','Stop above retest area','Target next demand'];
-    } else {
-      title='NO TRADE'; items=['Stand down','Wait for clarity','Do not force entry'];
-    }
-    out.style.display='block'; done.style.display='block';
-    out.innerHTML=`<h4>${title}</h4><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+bindPreview('iccScreenshotField','iccPreview',v=>iccPreviewData=v);
+bindPreview('emaScreenshotField','emaPreview',v=>emaPreviewData=v);
+
+function openGenericPhase(stateObj, dataObj, phaseKey){
+  stateObj.activePhase = phaseKey;
+  const phase = dataObj[phaseKey];
+  document.getElementById("sheetTitle").textContent = phase.title;
+  document.getElementById("sheetSub").textContent = phase.sub;
+  document.getElementById("ruleBox").textContent = phase.rule;
+  document.getElementById("dangerBox").textContent = phase.danger;
+  checklist.innerHTML = "";
+  phase.items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "item" + (stateObj.checked[item.key] ? " checked" : "");
+    div.innerHTML = `
+      <div class="box">${stateObj.checked[item.key] ? "✓" : ""}</div>
+      <div>
+        <div class="itemTitle">${item.title}</div>
+        <div class="itemDesc">${item.desc}</div>
+      </div>`;
+    div.onclick = () => {
+      stateObj.checked[item.key] = !stateObj.checked[item.key];
+      if (stateObj.strategy === 'icc') updateICCUI();
+      if (stateObj.strategy === 'ema') updateEMAUI();
+      openGenericPhase(stateObj, dataObj, phaseKey);
+    };
+    checklist.appendChild(div);
+  });
+  sheet.classList.add("show");
+}
+function closePhase(){ sheet.classList.remove("show"); }
+
+document.getElementById("closeSheet").onclick = closePhase;
+document.getElementById("donePhaseBtn").onclick = closePhase;
+sheet.addEventListener("click", e => { if (e.target.id === "sheet") closePhase(); });
+
+document.querySelectorAll("[data-phase]").forEach(el => el.onclick = () => openGenericPhase(iccState, iccData, el.dataset.phase));
+document.querySelectorAll("[data-ema-phase]").forEach(el => el.onclick = () => openGenericPhase(emaState, emaData, el.dataset.emaPhase));
+
+document.getElementById("resetPhaseBtn").onclick = () => {
+  const current = document.getElementById("sheetTitle").textContent;
+  if (iccState.activePhase && iccData[iccState.activePhase] && iccData[iccState.activePhase].title === current){
+    iccData[iccState.activePhase].items.forEach(item => iccState.checked[item.key] = false);
+    updateICCUI();
+    openGenericPhase(iccState, iccData, iccState.activePhase);
+    return;
   }
+  if (emaState.activePhase && emaData[emaState.activePhase] && emaData[emaState.activePhase].title === current){
+    emaData[emaState.activePhase].items.forEach(item => emaState.checked[item.key] = false);
+    updateEMAUI();
+    openGenericPhase(emaState, emaData, emaState.activePhase);
+  }
+};
+
+document.querySelectorAll("[data-mode]").forEach(btn => btn.onclick = () => {
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active"); iccState.mode = btn.dataset.mode; updateICCUI();
+});
+document.querySelectorAll("[data-session]").forEach(btn => btn.onclick = () => {
+  document.querySelectorAll("[data-session]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active"); iccState.session = btn.dataset.session; updateICCUI();
+});
+document.querySelectorAll("[data-ema-direction]").forEach(btn => btn.onclick = () => {
+  document.querySelectorAll("[data-ema-direction]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active"); emaState.direction = btn.dataset.emaDirection; updateEMAUI();
+});
+
+function getCounts(dataObj, order, checked){
+  const counts = {};
+  order.forEach(phaseKey => {
+    const phase = dataObj[phaseKey];
+    counts[phaseKey] = { total: phase.items.length, done: phase.items.filter(item => checked[item.key]).length };
+  });
+  return counts;
 }
 
-buildNav(); populate(); setupEvents(); setupSwipeCards(); updateAll(); setupStrategyInteractions(); setInterval(()=>{renderHome()},1000);
+function getICCViolations(){
+  const v = [];
+  if (!iccState.checked.htf_bias) v.push("No clear 1H / 4H bias.");
+  if (iccState.checked.close_past_level && !iccState.checked.no_wick_only) v.push("Wick-only confirmation is not valid.");
+  if (iccState.checked.continuation_close && !iccState.checked.stop_loss) v.push("No stop loss set before entry.");
+  if (iccState.checked.continuation_close && !iccState.checked.limit_entry) v.push("Continuation marked without respecting limit entry.");
+  if (iccState.checked.close_past_level && !iccState.checked.no_entry_yet) v.push("You may be entering during indication instead of waiting.");
+  return v;
+}
+function computeICCScore(){
+  const total = Object.values(iccState.checked).length;
+  const done = Object.values(iccState.checked).filter(Boolean).length;
+  let score = Math.round((done / total) * 100);
+  if (!iccState.checked.htf_bias) score = Math.max(0, score - 20);
+  if (!iccState.checked.no_wick_only) score = Math.max(0, score - 10);
+  if (!iccState.checked.stop_loss) score = Math.max(0, score - 10);
+  return score;
+}
+function computeICCStatus(score){
+  const violations = getICCViolations();
+  const hardFail = violations.length > 0;
+  if (hardFail && score < 75) return {badge:"NO TRADE", scoreHint:"WAIT", title:"Not Clean Yet", sub:"Rule violation detected. Fix setup before entry.", tradeState:"Locked"};
+  if (score >= 90) return {badge:"A SETUP", scoreHint:"A SETUP", title:"Execute Trade", sub:"Clean confirmation, strong structure, valid execution plan.", tradeState:"Ready"};
+  if (score >= 75) return {badge:"B SETUP", scoreHint:"B SETUP", title:"Almost There", sub:"Tradable, but review any weak areas first.", tradeState:"Ready"};
+  return {badge:"WAIT", scoreHint:"WAIT", title:"Not Clean Yet", sub:"More confirmation needed before entry.", tradeState:"Locked"};
+}
+function updateICCUI(){
+  const counts = getCounts(iccData, iccPhaseOrder, iccState.checked);
+  iccPhaseOrder.forEach(key => document.getElementById("count-" + key).textContent = counts[key].done + " / " + counts[key].total);
+  const totalDone = Object.values(counts).reduce((a,b) => a + b.done, 0);
+  const totalItems = Object.values(counts).reduce((a,b) => a + b.total, 0);
+  const score = computeICCScore();
+  const status = computeICCStatus(score);
+  const violations = getICCViolations();
+
+  document.getElementById("scoreValue").textContent = score + "%";
+  document.getElementById("scoreHint").textContent = status.scoreHint;
+  document.getElementById("statusBadge").textContent = status.badge;
+  document.getElementById("statusText").textContent = status.title;
+  document.getElementById("statusSub").textContent = status.sub;
+  document.getElementById("progressFill").style.width = Math.round((totalDone/totalItems)*100) + "%";
+  document.getElementById("activeRules").textContent = violations.length + " active";
+  document.getElementById("tradeState").textContent = status.tradeState;
+  document.getElementById("journalBadge").textContent = status.scoreHint;
+  document.getElementById("iccModeField").value = iccState.mode;
+  document.getElementById("iccSessionField").value = iccState.session;
+  document.getElementById("iccScoreField").value = score + "%";
+}
+
+function getEMAViolations(){
+  const v = [];
+  if (!emaState.checked.clean_cross) v.push("No clean crossover yet.");
+  if (!emaState.checked.direction_clear) v.push("Direction is still unclear.");
+  if (!emaState.checked.retest_respected && emaState.checked.retest_8) v.push("Retest did not hold cleanly.");
+  if (!emaState.checked.stop_logical) v.push("Stop loss is not logical.");
+  if (!emaState.checked.target_defined) v.push("Target is not defined before entry.");
+  return v;
+}
+function computeEMAScore(){
+  const total = Object.values(emaState.checked).length;
+  const done = Object.values(emaState.checked).filter(Boolean).length;
+  let score = Math.round((done / total) * 100);
+  if (!emaState.checked.clean_cross) score = Math.max(0, score - 15);
+  if (!emaState.checked.direction_clear) score = Math.max(0, score - 10);
+  if (!emaState.checked.stop_logical) score = Math.max(0, score - 10);
+  return score;
+}
+function computeEMAStatus(score){
+  const violations = getEMAViolations();
+  if (violations.length && score < 75) return {badge:"NO TRADE", scoreHint:"NO TRADE", title:"Not Clean Yet", sub:"Wait for crossover, retest, and momentum before entry.", tradeState:"Locked"};
+  if (score >= 90) return {badge:"A SETUP", scoreHint:"A SETUP", title:"Ready To Trade", sub:"Trend, retest, and execution all line up.", tradeState:"Ready"};
+  if (score >= 75) return {badge:"B SETUP", scoreHint:"WATCH", title:"Almost There", sub:"Good trend setup. Review the weak spots before entry.", tradeState:"Watch"};
+  return {badge:"NO TRADE", scoreHint:"NO TRADE", title:"Not Clean Yet", sub:"Wait for crossover, retest, and momentum before entry.", tradeState:"Locked"};
+}
+function updateEMAUI(){
+  const counts = getCounts(emaData, emaPhaseOrder, emaState.checked);
+  emaPhaseOrder.forEach(key => document.getElementById("ema-count-" + key).textContent = counts[key].done + " / " + counts[key].total);
+  const totalDone = Object.values(counts).reduce((a,b) => a + b.done, 0);
+  const totalItems = Object.values(counts).reduce((a,b) => a + b.total, 0);
+  const score = computeEMAScore();
+  const status = computeEMAStatus(score);
+
+  document.getElementById("emaScoreValue").textContent = score + "%";
+  document.getElementById("emaScoreHint").textContent = status.scoreHint;
+  document.getElementById("emaStatusBadge").textContent = status.badge;
+  document.getElementById("emaStatusText").textContent = status.title;
+  document.getElementById("emaStatusSub").textContent = status.sub;
+  document.getElementById("emaProgressFill").style.width = Math.round((totalDone/totalItems)*100) + "%";
+  document.getElementById("emaTradeState").textContent = status.tradeState;
+  document.getElementById("emaDirectionBadge").textContent = emaState.direction;
+  document.getElementById("emaDirectionCopy").textContent =
+    emaState.direction === "Long"
+      ? "Long setup selected. Wait for bullish crossover + retest."
+      : "Short setup selected. Wait for bearish crossover + retest.";
+  document.getElementById("emaDirectionField").value = emaState.direction;
+  document.getElementById("emaScoreField").value = score + "%";
+  document.getElementById("emaStatusField").value = status.badge;
+  document.getElementById("emaJournalBadge").textContent = status.scoreHint;
+}
+
+document.getElementById("resetAllBtn").onclick = () => {
+  Object.keys(iccState.checked).forEach(k => iccState.checked[k] = false);
+  updateICCUI();
+};
+document.getElementById("emaResetAllBtn").onclick = () => {
+  Object.keys(emaState.checked).forEach(k => emaState.checked[k] = false);
+  updateEMAUI();
+};
+
+document.getElementById("rulesBtn").onclick = () => {
+  const violations = getICCViolations();
+  warningIntro.textContent = "This ICC setup is breaking one or more no-trade rules.";
+  warningList.innerHTML = (violations.length ? violations : [
+    "No clear 1H / 4H bias.",
+    "Wick-only confirmation.",
+    "Entering during indication.",
+    "No stop loss before entry.",
+    "Chasing instead of respecting limit entry."
+  ]).map(v => "<li>"+v+"</li>").join("");
+  warningPopup.classList.add("show");
+};
+document.getElementById("emaRulesBtn").onclick = () => {
+  const violations = getEMAViolations();
+  warningIntro.textContent = "This EMA setup is breaking one or more no-trade rules.";
+  warningList.innerHTML = (violations.length ? violations : [
+    "No clean crossover.",
+    "Direction is unclear.",
+    "Retest is weak.",
+    "No logical stop loss.",
+    "No target defined."
+  ]).map(v => "<li>"+v+"</li>").join("");
+  warningPopup.classList.add("show");
+};
+
+document.getElementById("closeWarningBtn").onclick = () => warningPopup.classList.remove("show");
+document.getElementById("reviewRulesBtn").onclick = () => warningPopup.classList.remove("show");
+warningPopup.addEventListener("click", e => { if (e.target.id === "warningPopup") warningPopup.classList.remove("show"); });
+
+document.getElementById("journalItTop").onclick = () => {
+  document.querySelector('#iccView .section').scrollIntoView({behavior:'smooth', block:'start'});
+};
+document.getElementById("emaJournalTop").onclick = () => {
+  document.querySelector('#emaView .section').scrollIntoView({behavior:'smooth', block:'start'});
+};
+
+document.getElementById('saveICCTradeBtn').onclick = () => {
+  const entry = {
+    strategy: 'ICC',
+    modeOrDirection: document.getElementById('iccModeField').value,
+    sessionOrStatus: document.getElementById('iccSessionField').value,
+    score: document.getElementById('iccScoreField').value,
+    entry: document.getElementById('iccEntryField').value,
+    sl: document.getElementById('iccSlField').value,
+    tp: document.getElementById('iccTpField').value,
+    result: document.getElementById('iccResultField').value,
+    note: document.getElementById('iccLessonField').value,
+    image: iccPreviewData,
+    date: new Date().toLocaleDateString()
+  };
+  journalEntries.push(entry);
+  saveJournalStorage();
+  renderJournalList();
+};
+
+document.getElementById('saveEMATradeBtn').onclick = () => {
+  const entry = {
+    strategy: 'EMA / TEMA',
+    modeOrDirection: document.getElementById('emaDirectionField').value,
+    sessionOrStatus: document.getElementById('emaStatusField').value,
+    score: document.getElementById('emaScoreField').value,
+    entry: document.getElementById('emaEntryField').value,
+    sl: document.getElementById('emaSlField').value,
+    tp: document.getElementById('emaTpField').value,
+    result: document.getElementById('emaResultField').value,
+    note: document.getElementById('emaLessonField').value,
+    image: emaPreviewData,
+    date: new Date().toLocaleDateString()
+  };
+  journalEntries.push(entry);
+  saveJournalStorage();
+  renderJournalList();
+};
+
+updateICCUI();
+updateEMAUI();
+renderJournalList();
 </script>
-</body></html>
+</body>
+</html>
